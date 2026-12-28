@@ -77,7 +77,13 @@
             "daunting": "Daunting: the Doomcoin must be flipped.",
             "trivial": "Trivial: the Doomcoin must be flipped.",
             "apply": "Consequences for",
-            "requires_dexterity": "Requires dexterity or care, hindered by armor"
+            "requires_dexterity": "Requires dexterity or care, hindered by armor",
+            "suffers": {
+                "attack_i": "{name} suffers damage",
+                "attack_b": "{name} suffers bludgeoning damage",
+                "attack_s": "{name} suffers slashing damage",
+                "attack_p": "{name} suffers piercing damage"
+            }
         },
         "attack": {
             "footing_spent": "Footing Spent",
@@ -198,6 +204,9 @@
                             },
                             "4": {
                                 "label": "Some other terrible consequence"
+                            },
+                            "5": {
+                                "label": "An unintended target suffers damage"
                             }
                         }
                     },
@@ -270,6 +279,9 @@
                             },
                             "4": {
                                 "label": "Some other terrible consequence"
+                            },
+                            "5": {
+                                "label": "An unintended target suffers damage"
                             }
                         }
                     },
@@ -429,6 +441,9 @@
                             },
                             "4": {
                                 "label": "Some other terrible consequence"
+                            },
+                            "5": {
+                                "label": "An unintended target suffers damage"
                             }
                         }
                     },
@@ -591,6 +606,9 @@
                             },
                             "4": {
                                 "label": "Some other terrible consequence"
+                            },
+                            "5": {
+                                "label": "An unintended target suffers damage"
                             }
                         }
                     },
@@ -943,6 +961,15 @@
                         "penalties": {
                             "0": {
                                 "label": "Lose all footing and fall prone"
+                            },
+                            "1": {
+                                "label": "Lose or break your weapon"
+                            },
+                            "2": {
+                                "label": "Foe may take an opportunity action against you"
+                            },
+                            "3": {
+                                "label": "An unintended target suffers damage"
                             }
                         }
                     },
@@ -1399,7 +1426,20 @@
             "no_item": "No suitable gear at hand",
             "decayed": "Decayed armor is destroyed",
             "destroy_title": "Destroy item",
-            "destroy": "Destroy {item}, carried by {name}? This can not be undone."
+            "destroy": "Destroy {item}, carried by {name}? This can not be undone.",
+            "no_victim": "Nobody suitable nearby. Target a token to choose someone",
+            "lose_weapon": "Lose {item}",
+            "break_weapon": "Break {item}",
+            "lost": "{name} loses hold of {item}.",
+            "broken": "{item}, wielded by {name}, breaks.",
+            "arrows": "Arrows",
+            "arrows_left": "{name} is running low on ammunition. Arrows remaining:",
+            "opportunity": "{name} creates an opportunity! A foe may spend 1 footing to immediately take an action from the current or any previous Act against them.",
+            "rounds_left": "{count} rounds left",
+            "last_round": "last round",
+            "rounds_over": "{name} is no longer affected: {condition}.",
+            "fatal_title": "Out of time",
+            "fatal": "The time of {name} is up. Unless they regained toughness, they die now. Does {name} die?"
         },
         "dawn": {
             "button": "New Dawn",

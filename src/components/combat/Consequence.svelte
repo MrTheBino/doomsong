@@ -1,14 +1,21 @@
 <script>
     import { DOOMSONG } from "../../consts";
     import { loc } from "../../utils/loc";
+    import {
+        findVictims,
+        fumbledWeapons,
+        heldItems,
+    } from "../../utils/consequence_choices";
 
     /** @import {Consequence} from "../../utils/roll.svelte" */
+    /** @import {ConsequenceContext} from "../../utils/consequence_choices" */
 
     /** @type {({
       consequence: Consequence,
-      actor: Actor
+      actor: Actor,
+      context?: ConsequenceContext
     })}*/
-    let { consequence, actor } = $props();
+    let { consequence, actor, context = {} } = $props();
 
     let disabled = $derived(
         actor.permission < CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER,
@@ -27,14 +34,24 @@
             }));
         } else if (consequence.worn_armor && actor.system.worn_armor.length) {
             return asChoices(actor.system.worn_armor);
-        } else if (consequence.blocked_with) {
-            return asChoices(
-                Array.from(actor.items.svelte.values()).filter(
-                    (i) =>
-                        i.system.ready &&
-                        (i.type == "weapon" || i.system.is_shield),
-                ),
+        } else if (consequence.blocked_with || consequence.drop_held) {
+            return asChoices(heldItems(actor));
+        } else if (consequence.weapon_fate) {
+            return fumbledWeapons(actor, context).flatMap((item) =>
+                ["lose", "break"].map((fate) => ({
+                    value: `${fate}:${item.id}`,
+                    label: game.i18n.format(`DS.consequence.${fate}_weapon`, {
+                        item: item.name,
+                    }),
+                })),
             );
+        } else if (consequence.victim) {
+            return findVictims(consequence.victim, context).map((t) => ({
+                value: t.uuid,
+                label: t.name,
+                // Anyone can roll for damage, but not apply it
+                disabled: !consequence.suffer && !t.actor.isOwner,
+            }));
         } else if (consequence.mend) {
             return Array.from(actor.effects.svelte.values())
                 .filter((e) => actor.injuries.includes(e))
@@ -48,21 +65,31 @@
         return documents.map((d) => ({ value: d.id, label: d.name }));
     }
 
+    let nothing_to_choose = $derived(
+        consequence.mend
+            ? "DS.consequence.no_injury"
+            : consequence.victim
+              ? "DS.consequence.no_victim"
+              : "DS.consequence.no_item",
+    );
+
     async function apply(choice = null) {
         if (disabled) return;
-        applied = (await actor.applyConsequence(consequence, choice)) !== false;
+        applied =
+            (await actor.applyConsequence(consequence, choice, context)) !==
+            false;
     }
 </script>
 
 {#if choices}
     <div class={{ choices: true, disabled }}>
         <span>{consequence.label}:</span>
-        {#each choices as { value, label } (value)}
-            <button type="button" class={{ disabled, applied }} onclick={() => apply(value)}>
+        {#each choices as { value, label, disabled: off } (value)}
+            <button type="button" class={{ disabled: disabled || off, applied }} disabled={off} onclick={() => apply(value)}>
                 {label}
             </button>
         {:else}
-            <span>{loc(consequence.mend ? "DS.consequence.no_injury" : "DS.consequence.no_item")}</span>
+            <span>{loc(nothing_to_choose)}</span>
         {/each}
     </div>
 {:else}

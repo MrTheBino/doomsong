@@ -16,6 +16,13 @@
      */
     let { flow, attacker, defender } = $props();
 
+    let context = $derived({
+        attacker,
+        target: fromUuidSync(flow.target),
+        weapon: flow.attack.weapon,
+        type: flow.attack.type,
+    });
+
     let message = $derived(game.messages.get(flow.message_id));
     let [key, entry] = $derived.by(() => {
         if (!message) return [null, null];
@@ -81,12 +88,12 @@
     <div class="row">
         <div class="col participant">
             {#each attacker_consequences as consequence}
-                <Consequence actor={attacker} {consequence} />
+                <Consequence actor={attacker} {consequence} {context} />
             {/each}
         </div>
         <div class="col participant">
             {#each defender_consequences as consequence}
-                <Consequence actor={defender} {consequence} />
+                <Consequence actor={defender} {consequence} {context} />
             {/each}
         </div>
     </div>

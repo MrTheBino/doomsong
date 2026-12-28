@@ -17,6 +17,7 @@ import { loc } from "./loc";
  * @property {WeaponSummary} [weapon] What we attack with
  * @property {boolean} [larger] Whether the attacker is larger than the target, and can thus do heavy damage with any strike
  * @property {number} [crest_bonus] By how many additional steps a crest improves an attack that hits
+ * @property {boolean} [suffered] If true, there is no attacker. See sufferDamage
  */
 
 /**
@@ -40,7 +41,7 @@ export function formulaFor(roll_type, bonus) {
  * }>}
  */
 export async function rollCheck(check_details) {
-    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false, weapon = null, larger = false, crest_bonus = 0 } = check_details;
+    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false, weapon = null, larger = false, crest_bonus = 0, suffered = false } = check_details;
     let roll = await new Roll(formula).roll();
 
     // Send to chat immediately. 
@@ -57,6 +58,7 @@ export async function rollCheck(check_details) {
         weapon,
         larger,
         crest_bonus,
+        suffered,
         roll_suspense: suspense(roll)
     };
     let message = await ChatMessage.create({
@@ -71,6 +73,25 @@ export async function rollCheck(check_details) {
         message,
         roll // technically embedded in message
     };
+}
+
+
+/**
+ * Skip the attack and proceed straight to inflicting damage: 1 is "1 over", 2 is "2 over" and so on. Damage may be heavy
+ * @param {TokenDocument | Actor} victim
+ * @param {string} roll_type Id of an attack table
+ */
+export function sufferDamage(victim, roll_type) {
+    let actor = victim.actor ?? victim;
+    return rollCheck({
+        roll_type,
+        formula: "1d6",
+        difficulty: 0,
+        larger: true,
+        suffered: true,
+        target: victim.uuid,
+        speaker: ChatMessage.getSpeaker({ actor, token: victim.actor ? victim : actor.token })
+    });
 }
 
 
@@ -413,6 +434,12 @@ export class ResultTable {
  * @property {"destroy"} [blocked_with] Do this to an item that may have been used to block, which is picked when applying
  * @property {string} [only] Only applies if made with a weapon that has this property
  * @property {"start" | "heal"} [mend] Put an injury on the mend, or heal it outright. The injury is picked when applying
+ * @property {boolean} [weapon_fate] Lose or break the weapon that was used
+ * @property {boolean} [drop_held] Drop something that is held, which is picked when applying
+ * @property {string} [ammo] Roll for how many arrows remain
+ * @property {string} [announce] Tell everyone something, with the text at DS.consequence
+ * @property {("bystander" | "smaller_foe" | "behind")} [victim] Happens to someone else, who is picked when applying. See consequence_choices.js
+ * @property {string} [suffer] Id of the attack table to suffer damage from, or "same" as the attack that caused this
  * @property {string} [tally] Something to count until dawn. See DoomsongActor.tally
  * @property {({
  *  name: string,
@@ -420,8 +447,11 @@ export class ResultTable {
  * })} [injury] The name of an injury to add. If icon is not provided, use a broken bone icon
  * @property {({
  *  name: string,
- *  icon?: string
- * })} [condition] The name of an condition to add. If icon is not provided, then just use a generic sprite
+ *  icon?: string,
+ *  rounds?: string,
+ *  fatal?: boolean
+ * })} [condition] The name of an condition to add. If icon is not provided, then just use a generic sprite.
+ *  If rounds are given, roll for how many it lasts. If it is fatal, the actor dies in the end
  */
 
 /**
@@ -477,6 +507,7 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
  * @property {WeaponSummary} [weapon] What was used to attack
  * @property {boolean} [larger] Whether the attacker is larger than the target
  * @property {number} [crest_bonus] By how many additional steps a crest improves a hit
+ * @property {boolean} [suffered] Whether damage was suffered without an attacker
  * @property {string} [roll_suspense] ID of the roll suspense. Might be null
  * @property {string} [coin_suspense] ID of the coin suspense. Might be null
  */

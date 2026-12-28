@@ -40,14 +40,17 @@
         "text": "DS.rolls.attack_i.results.skull.text",
         "penalties": [
           {
-            "label": "DS.rolls.attack_i.results.skull.penalties.0.label"
+            "label": "DS.rolls.attack_i.results.skull.penalties.0.label",
+            "weapon_fate": true
           },
           {
             "label": "DS.rolls.attack_i.results.skull.penalties.1.label",
-            "only": "ranged"
+            "only": "ranged",
+            "ammo": "1d6"
           },
           {
-            "label": "DS.rolls.attack_i.results.skull.penalties.2.label"
+            "label": "DS.rolls.attack_i.results.skull.penalties.2.label",
+            "announce": "opportunity"
           },
           {
             "label": "DS.rolls.attack_i.results.skull.penalties.3.label",
@@ -55,6 +58,11 @@
           },
           {
             "label": "DS.rolls.attack_i.results.skull.penalties.4.label"
+          },
+          {
+            "label": "DS.rolls.attack_i.results.skull.penalties.5.label",
+            "victim": "bystander",
+            "suffer": "same"
           }
         ]
       },
@@ -126,14 +134,17 @@
         "text": "DS.rolls.attack_b.results.skull.text",
         "penalties": [
           {
-            "label": "DS.rolls.attack_b.results.skull.penalties.0.label"
+            "label": "DS.rolls.attack_b.results.skull.penalties.0.label",
+            "weapon_fate": true
           },
           {
             "label": "DS.rolls.attack_b.results.skull.penalties.1.label",
-            "only": "ranged"
+            "only": "ranged",
+            "ammo": "1d6"
           },
           {
-            "label": "DS.rolls.attack_b.results.skull.penalties.2.label"
+            "label": "DS.rolls.attack_b.results.skull.penalties.2.label",
+            "announce": "opportunity"
           },
           {
             "label": "DS.rolls.attack_b.results.skull.penalties.3.label",
@@ -141,6 +152,11 @@
           },
           {
             "label": "DS.rolls.attack_b.results.skull.penalties.4.label"
+          },
+          {
+            "label": "DS.rolls.attack_b.results.skull.penalties.5.label",
+            "victim": "bystander",
+            "suffer": "same"
           }
         ]
       },
@@ -254,7 +270,8 @@
             "label": "DS.rolls.attack_b.results.4 over.target_penalties.3.label",
             "condition": {
               "name": "Unconscious",
-              "icon": "icons/svg/sleep.svg"
+              "icon": "icons/svg/sleep.svg",
+              "rounds": "1d6"
             }
           }
         ]
@@ -301,7 +318,8 @@
             "worn_armor": "destroy"
           },
           {
-            "label": "DS.rolls.attack_b.results.6 over.target_penalties.3.label"
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.3.label",
+            "suffer": "attack_b"
           }
         ]
       },
@@ -330,14 +348,17 @@
         "text": "DS.rolls.attack_s.results.skull.text",
         "penalties": [
           {
-            "label": "DS.rolls.attack_s.results.skull.penalties.0.label"
+            "label": "DS.rolls.attack_s.results.skull.penalties.0.label",
+            "weapon_fate": true
           },
           {
             "label": "DS.rolls.attack_s.results.skull.penalties.1.label",
-            "only": "ranged"
+            "only": "ranged",
+            "ammo": "1d6"
           },
           {
-            "label": "DS.rolls.attack_s.results.skull.penalties.2.label"
+            "label": "DS.rolls.attack_s.results.skull.penalties.2.label",
+            "announce": "opportunity"
           },
           {
             "label": "DS.rolls.attack_s.results.skull.penalties.3.label",
@@ -345,6 +366,11 @@
           },
           {
             "label": "DS.rolls.attack_s.results.skull.penalties.4.label"
+          },
+          {
+            "label": "DS.rolls.attack_s.results.skull.penalties.5.label",
+            "victim": "bystander",
+            "suffer": "same"
           }
         ]
       },
@@ -457,7 +483,13 @@
             "resist_death": true
           },
           {
-            "label": "DS.rolls.attack_s.results.4 over.target_penalties.2.label"
+            "label": "DS.rolls.attack_s.results.4 over.target_penalties.2.label",
+            "condition": {
+              "name": "Dying",
+              "icon": "icons/svg/skull.svg",
+              "rounds": "1d6",
+              "fatal": true
+            }
           }
         ]
       },
@@ -512,7 +544,9 @@
             "toughness": "-(1 + 1d6)"
           },
           {
-            "label": "DS.rolls.attack_s.results.6 over.target_penalties.1.label"
+            "label": "DS.rolls.attack_s.results.6 over.target_penalties.1.label",
+            "victim": "smaller_foe",
+            "suffer": "attack_s"
           }
         ]
       },
@@ -541,14 +575,17 @@
         "text": "DS.rolls.attack_p.results.skull.text",
         "penalties": [
           {
-            "label": "DS.rolls.attack_p.results.skull.penalties.0.label"
+            "label": "DS.rolls.attack_p.results.skull.penalties.0.label",
+            "weapon_fate": true
           },
           {
             "label": "DS.rolls.attack_p.results.skull.penalties.1.label",
-            "only": "ranged"
+            "only": "ranged",
+            "ammo": "1d6"
           },
           {
-            "label": "DS.rolls.attack_p.results.skull.penalties.2.label"
+            "label": "DS.rolls.attack_p.results.skull.penalties.2.label",
+            "announce": "opportunity"
           },
           {
             "label": "DS.rolls.attack_p.results.skull.penalties.3.label",
@@ -556,6 +593,11 @@
           },
           {
             "label": "DS.rolls.attack_p.results.skull.penalties.4.label"
+          },
+          {
+            "label": "DS.rolls.attack_p.results.skull.penalties.5.label",
+            "victim": "bystander",
+            "suffer": "same"
           }
         ]
       },
@@ -662,7 +704,8 @@
             "toughness": -2
           },
           {
-            "label": "DS.rolls.attack_p.results.5 over.target_penalties.1.label"
+            "label": "DS.rolls.attack_p.results.5 over.target_penalties.1.label",
+            "drop_held": true
           },
           {
             "label": "DS.rolls.attack_p.results.5 over.target_penalties.2.label",
@@ -693,7 +736,9 @@
             "resist_death": true
           },
           {
-            "label": "DS.rolls.attack_p.results.6 over.target_penalties.3.label"
+            "label": "DS.rolls.attack_p.results.6 over.target_penalties.3.label",
+            "victim": "behind",
+            "toughness": -2
           }
         ]
       },
@@ -1027,6 +1072,19 @@
           {
             "label": "DS.rolls.impair.results.skull.penalties.0.label",
             "footing": -999
+          },
+          {
+            "label": "DS.rolls.impair.results.skull.penalties.1.label",
+            "weapon_fate": true
+          },
+          {
+            "label": "DS.rolls.impair.results.skull.penalties.2.label",
+            "announce": "opportunity"
+          },
+          {
+            "label": "DS.rolls.impair.results.skull.penalties.3.label",
+            "victim": "bystander",
+            "suffer": "same"
           }
         ]
       },

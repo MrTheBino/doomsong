@@ -22,9 +22,14 @@ export class DoomsongCombat extends Combat {
 
             // If new_act is now 7+, change phase to end of round instead. Leave act unchanged
             if (new_act > 6) {
-                return this.update({
-                    "system.phase": "end"
+                // Going back and forth does not end the round again
+                let ended = this.getFlag(game.system.id, "round_ended");
+                await this.update({
+                    "system.phase": "end",
+                    [`flags.${game.system.id}.round_ended`]: true
                 });
+                if (!ended) await this.#endRound();
+                return this;
             } else {
                 // Otherwise, use it
                 return this.update({
@@ -58,6 +63,7 @@ export class DoomsongCombat extends Combat {
             // Reset all combatant dice if entering "begin"
             if (next == "begin") {
                 await this.clearSetDice();
+                update[`flags.${game.system.id}.round_ended`] = false;
             }
 
             // Finally perform our update
@@ -111,6 +117,12 @@ export class DoomsongCombat extends Combat {
             // Finally perform our update
             return this.update(update);
         }
+    }
+
+    // Count down whatever lasts for a number of rounds
+    async #endRound() {
+        let actors = new Set(this.combatants.map(c => c.actor).filter(a => a?.isOwner));
+        for (let actor of actors) await actor.endRound?.();
     }
 
     // Clear all combatant actions, and allow them to use all of their weapons again

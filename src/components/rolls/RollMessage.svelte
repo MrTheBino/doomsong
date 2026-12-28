@@ -54,16 +54,28 @@
     let entries_to_show = $derived(
         [-1, 0, 1].map((coin) => result_table.resultForMessage(message, coin)),
     );
+    /** Who the check was made on. May be a token or an actor
+     * @type {(TokenDocument | Actor | null)}
+     */
+    let target = $derived(
+        roll_data.target ? fromUuidSync(roll_data.target) : null,
+    );
     // Who gets which consequences. Attack flows have their own window for this
     let consequences = $derived.by(() => {
         if (roll_data.in_flow) return [];
         return [
             [
                 message.speakerActor,
-                relevantConsequences(final_result.penalties, roll_data.weapon),
+                // Nobody attacked if damage was merely suffered
+                roll_data.suffered
+                    ? []
+                    : relevantConsequences(
+                          final_result.penalties,
+                          roll_data.weapon,
+                      ),
             ],
             [
-                roll_data.target ? fromUuidSync(roll_data.target) : null,
+                target?.actor ?? target,
                 relevantConsequences(
                     final_result.target_penalties,
                     roll_data.weapon,
@@ -72,9 +84,16 @@
         ].filter(([actor, list]) => actor?.isOwner && list?.length);
     });
 
+    let context = $derived({
+        attacker: roll_data.suffered ? null : message.speakerActor,
+        target,
+        weapon: roll_data.weapon,
+        type: roll_data.roll_type,
+    });
+
     // If the die could not have made a difference, the coin has to be flipped
     let coin_hint = $derived.by(() => {
-        if (roll_data.coin_result) return null;
+        if (roll_data.coin_result || roll_data.suffered) return null;
         if (result_table.isOpposed && !roll_data.target) return null; // Nobody to set the difficulty
         if (roll_data.difficulty > modifiers + 6) return "DS.roll.daunting";
         if (roll_data.difficulty <= modifiers) return "DS.roll.trivial";
@@ -105,7 +124,13 @@
 
 <div class="roll-message">
     <h2 class="doomsong">
-        <span>{loc(result_table.label)} - {message.speakerActor?.name ?? "???"}</span>
+        <span>
+            {#if roll_data.suffered}
+                {game.i18n.format(`DS.roll.suffers.${roll_data.roll_type}`, { name: message.speakerActor?.name ?? "???" })}
+            {:else}
+                {loc(result_table.label)} - {message.speakerActor?.name ?? "???"}
+            {/if}
+        </span>
         {#if inSuspense(roll_data.coin_suspense)}
             <SpinningCoin />
         {:else if roll_data.coin_result === 0}
@@ -167,7 +192,7 @@
                 <div class="doomsong consequences">
                     <b>{loc("DS.roll.apply")} {actor.name}</b>
                     {#each list as consequence (consequence)}
-                        <Consequence {actor} {consequence} />
+                        <Consequence {actor} {consequence} {context} />
                     {/each}
                 </div>
             {/each}

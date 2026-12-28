@@ -1,10 +1,12 @@
 /** @import {Consequence} from "../utils/roll.svelte" */
+/** @import {ConsequenceContext} from "../utils/consequence_choices" */
 
 import { GenericComponentApp } from "../apps/generic_app";
 import { RollerApp } from "../apps/roll_app.svelte";
 import { DOOMSONG } from "../consts";
 import { loc } from "../utils/loc";
 import { partySize } from "../utils/ownership";
+import { sufferDamage } from "../utils/roll.svelte";
 import EditTraitApp from "../components/apps/EditTraitApp.svelte";
 
 /**
@@ -70,9 +72,24 @@ export class DoomsongActor extends Actor {
         }
     }
 
+    async _preUpdate(changed, options, user) {
+        let allowed = await super._preUpdate(changed, options, user);
+        if (allowed === false) return false;
+        let toughness = foundry.utils.getProperty(changed, "system.toughness.value");
+        if (toughness > this.system.toughness?.value) options.toughness_regained = true;
+    }
+
+    // Regaining toughness saves those who would otherwise die in a few rounds
+    _onUpdate(changed, options, userId) {
+        super._onUpdate(changed, options, userId);
+        if (!options.toughness_regained || game.user.id != userId) return;
+        let ids = this.effects.filter(e => e.flags[game.system.id]?.rounds?.fatal).map(e => e.id);
+        if (ids.length) this.deleteEmbeddedDocuments("ActiveEffect", ids);
+    }
+
     // All we do here is show changes in stats
     prepareDerivedData() {
-        super.prepareBaseData();
+        super.prepareDerivedData();
         this._showDeltaStats();
     }
 
@@ -156,9 +173,20 @@ export class DoomsongActor extends Actor {
      * Resolve a consequence of a roll on this actor
      * @param {Consequence} consequence 
      * @param {string | null} choice The chosen condition key, injury id or item id, for consequences that leave a choice
+     * @param {ConsequenceContext} [context] What led to this
      * @returns {Promise<boolean | void>} False if the user changed their mind
      */
-    async applyConsequence(consequence, choice = null) {
+    async applyConsequence(consequence, choice = null, context = {}) {
+        if (consequence.victim) {
+            // Happens to someone else
+            let { victim: _, ...rest } = consequence;
+            let victim = choice && fromUuidSync(choice);
+            if (!victim) return false;
+            if (!rest.suffer) return victim.actor.applyConsequence(rest, null, context);
+            await sufferDamage(victim, this._sufferedType(rest.suffer, context));
+            return;
+        }
+
         let handled = false;
         const { toughness, footing } = this.system;
 
@@ -221,6 +249,28 @@ export class DoomsongActor extends Actor {
                 }
             }]);
         }
+        if (consequence.suffer) {
+            handled = true;
+            await sufferDamage(this.token ?? this, this._sufferedType(consequence.suffer, context));
+        }
+        if (consequence.announce) {
+            handled = true;
+            await this._announce(consequence.announce);
+        }
+        if (consequence.ammo) {
+            handled = true;
+            await this._runLow(consequence.ammo);
+        }
+        if (consequence.weapon_fate && choice) {
+            let [fate, id] = choice.split(":");
+            let item = this.items.get(id);
+            if (!item) return false;
+            return fate == "break" ? this._breakItem(item) : this._dropItem(item);
+        }
+        if (consequence.drop_held && choice) {
+            let item = this.items.get(choice);
+            return item ? this._dropItem(item) : false;
+        }
         if ((consequence.worn_armor || consequence.blocked_with) && choice) {
             let item = this.items.get(choice);
             if (!item) return false;
@@ -238,7 +288,7 @@ export class DoomsongActor extends Actor {
         }
         if (consequence.condition) {
             handled = true;
-            await this._gainCondition(consequence.condition.name, consequence.condition.icon);
+            await this._gainCondition(consequence.condition.name, consequence.condition.icon, consequence.condition);
         }
         if (consequence.condition_choice && choice) {
             handled = true;
@@ -246,7 +296,7 @@ export class DoomsongActor extends Actor {
         }
         if (consequence.remove_condition) {
             handled = true;
-            let ids = this.effects.filter(e => e.name == consequence.remove_condition).map(e => e.id);
+            let ids = this.effects.filter(e => this._conditionName(e) == consequence.remove_condition).map(e => e.id);
             await this.deleteEmbeddedDocuments("ActiveEffect", ids);
         }
         if (consequence.mend && choice) {
@@ -286,6 +336,49 @@ export class DoomsongActor extends Actor {
         }
     }
 
+    // The table to suffer damage from. Not everything that causes damage has a damage type, in which case it hurts bluntly
+    _sufferedType(type, context) {
+        if (type != "same") return type;
+        return context.type?.startsWith("attack") ? context.type : "attack_b";
+    }
+
+    // Post one of the texts at DS.consequence to chat
+    _announce(key, data = {}) {
+        let escaped = Object.fromEntries(Object.entries({ name: this.name, ...data }).map(([k, v]) => [k, foundry.utils.escapeHTML(String(v))]));
+        return ChatMessage.create({
+            speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }),
+            content: game.i18n.format(`DS.consequence.${key}`, escaped)
+        });
+    }
+
+    // It is still around, but has to be picked up and drawn again
+    async _dropItem(item) {
+        await item.update({ "system.ready": false });
+        await this._announce("lost", { item: item.name });
+    }
+
+    async _breakItem(item) {
+        let sure = await foundry.applications.api.DialogV2.confirm({
+            window: { title: "DS.consequence.destroy_title" },
+            content: `<p>${game.i18n.format("DS.consequence.destroy", { item: foundry.utils.escapeHTML(item.name), name: foundry.utils.escapeHTML(this.name) })}</p>`
+        });
+        if (!sure) return false;
+        await item.delete();
+        await this._announce("broken", { item: item.name });
+    }
+
+    // From now on, arrows have to be counted
+    async _runLow(formula) {
+        let roll = await new Roll(formula).roll();
+        await roll.toMessage({
+            speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }),
+            flavor: game.i18n.format("DS.consequence.arrows_left", { name: this.name })
+        });
+        let arrows = this.items.find(i => i.type == "gear" && /^(arrow|bolt)s?$/i.test(i.name));
+        if (arrows) await arrows.update({ "system.quantity": roll.total });
+        else await this._gainGear(loc("DS.consequence.arrows"), roll.total);
+    }
+
     // Add gear, or more of it if we already have some
     async _gainGear(name, quantity) {
         let existing = this.items.find(i => i.type == "gear" && i.name == name);
@@ -309,22 +402,63 @@ export class DoomsongActor extends Actor {
         });
     }
 
-    // Add a condition, unless we already have it
-    async _gainCondition(name, icon) {
-        if (this.effects.some(e => e.name == name)) {
+    // The name of a condition, without the rounds that are left
+    _conditionName(effect) {
+        return effect.flags[game.system.id]?.rounds?.name ?? effect.name;
+    }
+
+    /**
+     * Add a condition, unless we already have it
+     * @param {string} name
+     * @param {string} [icon]
+     * @param {{rounds?: string, fatal?: boolean}} [duration] How many rounds it lasts, and if we die afterwards
+     */
+    async _gainCondition(name, icon, { rounds, fatal = false } = {}) {
+        if (this.effects.some(e => this._conditionName(e) == name)) {
             ui.notifications.info("DS.consequence.has_condition", { format: { name: this.name, condition: name } });
             return;
         }
+        let flags = { type: "condition" };
+        if (rounds) {
+            let roll = await new Roll(rounds).roll();
+            await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }), flavor: name });
+            flags.rounds = { name, left: roll.total, fatal };
+        }
         await this.createEmbeddedDocuments("ActiveEffect", [{
-            name,
+            name: rounds ? this._withRounds(name, flags.rounds.left) : name,
             img: icon ?? "icons/svg/daze.svg",
             statuses: ["paralyzed"],
-            flags: {
-                [game.system.id]: {
-                    type: "condition"
-                }
-            }
+            flags: { [game.system.id]: flags }
         }]);
+    }
+
+    _withRounds(name, left) {
+        return `${name} (${game.i18n.format(left == 1 ? "DS.consequence.last_round" : "DS.consequence.rounds_left", { count: left })})`;
+    }
+
+    // At the end of a round, effects that last for some rounds have one less to go
+    async endRound() {
+        for (let effect of [...this.effects]) {
+            let rounds = effect.flags[game.system.id]?.rounds;
+            if (!rounds) continue;
+            if (rounds.left > 1) {
+                await effect.update({
+                    name: this._withRounds(rounds.name, rounds.left - 1),
+                    [`flags.${game.system.id}.rounds.left`]: rounds.left - 1
+                });
+                continue;
+            }
+            if (rounds.fatal) {
+                let dies = await foundry.applications.api.DialogV2.confirm({
+                    window: { title: "DS.consequence.fatal_title" },
+                    content: `<p>${game.i18n.format("DS.consequence.fatal", { name: foundry.utils.escapeHTML(this.name) })}</p>`
+                });
+                if (dies) await this.markDead();
+            } else {
+                await this._announce("rounds_over", { condition: rounds.name });
+            }
+            await effect.delete();
+        }
     }
 
     /**
