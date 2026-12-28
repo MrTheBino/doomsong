@@ -35,7 +35,8 @@ export const DOOMSONG = {
     socket: {
         attack: "UPDATE_ATTACK_FLOW",
         suspense: "SUSPENSE",
-        doom: "DOOM"
+        doom: "DOOM",
+        tally: "TALLY"
     },
 
     // Keys for combat status flags
@@ -44,8 +45,19 @@ export const DOOMSONG = {
             begin: "Round Begins",
             set: "Set Action Dice",
             acts: "Acts",
-            retreat: "Retreat",
-            end: "End of Round"
+            end: "End of Round",
+            retreat: "Retreat"
         }
+    },
+
+    // Conditions that roll results can hand out. Labels are at DS.conditions.<key>
+    condition_icons: {
+        furious: "icons/svg/fire.svg",
+        exhausted: "icons/svg/downgrade.svg",
+        bleeding: "icons/svg/blood.svg",
+        uneasy: "icons/svg/terror.svg",
+        morose: "icons/svg/degen.svg",
+        pensive: "icons/svg/daze.svg",
+        starving: "icons/svg/tankard.svg"
     }
 }

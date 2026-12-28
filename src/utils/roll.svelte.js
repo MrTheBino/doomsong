@@ -9,6 +9,9 @@ import { loc } from "./loc";
  * @property {string} formula The formula for the roll
  * @property {number} difficulty The difficulty of the roll
  * @property {string} [author] The author to override. 
+ * @property {object} [speaker] The chat speaker. Defaults to whoever the user currently controls
+ * @property {string} [target] UUID of the actor or token this check is made on, e.g. the patient of a [heal]
+ * @property {boolean} [in_flow] If true, consequences are resolved by an attack flow and not by the chat message
  */
 
 /**
@@ -32,7 +35,7 @@ export function formulaFor(roll_type, bonus) {
  * }>}
  */
 export async function rollCheck(check_details) {
-    let { roll_type = "standard", difficulty = 5, formula, speaker = null } = check_details;
+    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false } = check_details;
     let roll = await new Roll(formula).roll();
 
     // Send to chat immediately. 
@@ -44,6 +47,8 @@ export async function rollCheck(check_details) {
         roll_type,
         coin_result: 0,
         difficulty,
+        target,
+        in_flow,
         roll_suspense: suspense(roll)
     };
     let message = await ChatMessage.create({
@@ -78,8 +83,19 @@ export async function rollCheck(check_details) {
  * @property {string} label The human friendly string for this roll type
  * @property {string} [tooltip] A more in depth, lore-esque description of this roll
  * @property {number} [default_difficulty] The default difficulty of this roll, before rolling. TODO: Make this a function? For Death e.x.
- * @property {string} [difficulty_modifiers] A string describing conditions in which you should use alternative difficulty. e.x. death
+ * @property {string} [difficulty_tooltip] A string describing how the difficulty is set
+ * @property {"target"} [difficulty_from] If "target", difficulty is the target's toughness + protection, and they may spend footing to dodge
+ * @property {"patient"} [subject] If "patient", the check is made on a targeted actor, who receives the target_penalties
+ * @property {DifficultyAdjustment[]} [adjustments] Circumstances that change the difficulty
  * @property {({[key: ResultKey]: ResultEntry})} results A table of results
+ */
+
+/** A circumstance changing the difficulty of a check
+ * @typedef {object} DifficultyAdjustment
+ * @property {string} id Unique within the table. See adjustments.js for the ones we can work out ourselves
+ * @property {string} label
+ * @property {number} by How much the difficulty changes
+ * @property {boolean} [count] If true, applies any number of times rather than just once
  */
 
 /**
@@ -323,6 +339,26 @@ export class ResultTable {
         return this.raw_table.tooltip || null;
     }
 
+    /** @returns {string | null} */
+    get difficultyTooltip() {
+        return this.raw_table.difficulty_tooltip || null;
+    }
+
+    /** @returns {DifficultyAdjustment[]} */
+    get adjustments() {
+        return this.raw_table.adjustments ?? [];
+    }
+
+    /** @returns {boolean} Whether this check is made against a foe who gets to defend themself */
+    get isOpposed() {
+        return this.raw_table.difficulty_from == "target";
+    }
+
+    /** @returns {boolean} Whether this check is made on a patient */
+    get hasPatient() {
+        return this.raw_table.subject == "patient";
+    }
+
     /**
      * @returns {number} The DC
      */
@@ -348,7 +384,20 @@ export class ResultTable {
  * @property {string} [footing] Delta of footing to apply
  * @property {string} [min_footing] Minimum footing can go to via this consequence
  * @property {string} [max_footing] Maximum footing can go to via this consequence
- * @property {string} [resist_death] Whether the target should resist death
+ * @property {boolean} [cap] If true, gained toughness can't go beyond max toughness
+ * @property {number} [toughness_max] Delta of max toughness to apply
+ * @property {boolean} [resist_death] Whether the target should resist death
+ * @property {string} [check] The id of a check the target must make
+ * @property {boolean} [dead] The target dies
+ * @property {string[]} [condition_choice] Keys of DOOMSONG.condition_icons, of which one is gained
+ * @property {string} [remove_condition] Name of a condition to remove
+ * @property {number} [action_dice] Delta of action dice, until the end of combat
+ * @property {boolean} [discard_dice] Discard all set action dice
+ * @property {boolean} [exit_combat] Leave the current combat
+ * @property {string} [trait] Name of a trait to add
+ * @property {string} [gear] Name of a piece of gear to add
+ * @property {"start" | "heal"} [mend] Put an injury on the mend, or heal it outright. The injury is picked when applying
+ * @property {string} [tally] Something to count until dawn. See DoomsongActor.tally
  * @property {({
  *  name: string,
  *  icon?: string 
@@ -397,6 +446,8 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
  * @property {string} roll_type id of the result table to pull results from. Fallback to standard if not found
  * @property {CoinResult} [coin_result] The coin result, if the coin has been flipped
  * @property {number} difficulty The difficulty it was rolled against
+ * @property {string} [target] UUID of who the check was made on, if anyone
+ * @property {boolean} [in_flow] Whether an attack flow takes care of the consequences
  * @property {string} [roll_suspense] ID of the roll suspense. Might be null
  * @property {string} [coin_suspense] ID of the coin suspense. Might be null
  */

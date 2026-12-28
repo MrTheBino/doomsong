@@ -10,6 +10,7 @@
     import { initiateAttack } from "../../apps/dodge_prompt.svelte";
     import Incrementer from "../fields/Incrementer.svelte";
     import { loc } from "../../utils/loc";
+    import { guessAdjustments, requestTally } from "../../utils/adjustments";
 
     /** @import {RollerApp} from "../../apps/roll_app.svelte" */
 
@@ -43,17 +44,40 @@
         resultTables()[roll_type] ?? FALLBACK_RESULT_TABLE,
     );
     let choices = $state(defaultChoices());
-    let difficulty = $derived.by(() => {
-        if (roll_type.includes("attack")) {
-            return currentAttackDifficulty();
-        }
-        return app.options.roll?.difficulty ?? result_table.defaultDifficulty;
-    });
 
-    // Reset the above two to their default values
-    function reset() {
-        choices = defaultChoices();
-        difficulty = 5;
+    // Who we are working on, for checks like [heal]
+    let patient = $derived(
+        result_table.hasPatient ? (targetedTokens()[0]?.actor ?? null) : null,
+    );
+
+    // Whoever opened the roller may have fixed the difficulty, in which case circumstances no longer matter
+    let fixed_difficulty = $derived(
+        roll_type == app.options.roll?.roll_type
+            ? (app.options.roll.difficulty ?? null)
+            : null,
+    );
+    let adjustments = $derived(
+        fixed_difficulty === null ? result_table.adjustments : [],
+    );
+    // How often each adjustment applies
+    let adjustment_counts = $derived(
+        guessAdjustments(roll_type, adjustments, app.actor, patient),
+    );
+    let base_difficulty = $derived(
+        fixed_difficulty ??
+            (result_table.isOpposed
+                ? currentAttackDifficulty()
+                : result_table.defaultDifficulty),
+    );
+    let difficulty = $derived(
+        adjustments.reduce(
+            (total, { id, by }) => total + by * (adjustment_counts[id] || 0),
+            base_difficulty,
+        ),
+    );
+
+    function setAdjustment(id, count) {
+        adjustment_counts = { ...adjustment_counts, [id]: count };
     }
 
     // Button callback
@@ -70,7 +94,7 @@
             choices.allies +
             choices.extras;
         app._callback_on_close = false;
-        if (roll_type.includes("attack") && targetedTokens().length != 0) {
+        if (result_table.isOpposed && targetedTokens().length != 0) {
             let flow = initiateAttack({
                 targets: targetedTokens().map((t) => t.document),
                 attack: {
@@ -78,14 +102,27 @@
                     attacker: app.actor.uuid,
                     type: roll_type,
                     formula: formulaFor(mode, total_bonuses),
+                    difficulty_adjust: difficulty - currentAttackDifficulty(),
                 },
             });
             if (app.callback) app.callback(flow);
         } else {
             let formula = formulaFor(mode, total_bonuses);
-            rollCheck({ roll_type, difficulty, formula }).then((result) => {
+            rollCheck({
+                roll_type,
+                difficulty,
+                formula,
+                speaker: ChatMessage.getSpeaker({
+                    actor: app.actor,
+                    token: app.actor.token,
+                }),
+                target: patient?.uuid,
+            }).then((result) => {
                 if (app.callback) app.callback(result.message);
             });
+            // Both get harder if repeated before dawn
+            if (roll_type == "death") requestTally(app.actor, "death");
+            if (roll_type == "heal" && patient) requestTally(patient, "heal");
         }
         app.close();
     }
@@ -98,7 +135,10 @@
                 <option value={key}>{loc(table.label)}</option>
             {/each}
         </select>
-        <span class="elevated difficulty">{loc("DS.roll.difficulty")}:</span>
+        <span
+            class="elevated difficulty"
+            data-tooltip={loc(result_table.difficultyTooltip ?? "")}
+        >{loc("DS.roll.difficulty")}:</span>
         <Incrementer
             type="number"
             name="difficulty"
@@ -107,6 +147,38 @@
             width="140px"
         />
     </div>
+    {#if result_table.hasPatient || adjustments.length}
+        <div class="adjustments">
+            {#if result_table.hasPatient}
+                <div class="patient">
+                    {#if patient}
+                        <b>{loc("DS.roll.patient")}:</b> {patient.name}
+                    {:else}
+                        {loc("DS.roll.no_patient")}
+                    {/if}
+                </div>
+            {/if}
+            {#each adjustments as { id, label, by, count } (id)}
+                <label>
+                    <input
+                        type={count ? "number" : "checkbox"}
+                        name={id}
+                        min="0"
+                        checked={!count && adjustment_counts[id] > 0}
+                        value={adjustment_counts[id]}
+                        onchange={(e) =>
+                            setAdjustment(
+                                id,
+                                count
+                                    ? Math.max(0, e.target.valueAsNumber || 0)
+                                    : Number(e.target.checked),
+                            )}
+                    />
+                    <span>{loc(label)} ({by > 0 ? "+" : ""}{by})</span>
+                </label>
+            {/each}
+        </div>
+    {/if}
     <div class="roll-options">
         {#each ["traits", "gear", "conditions", "allies"] as category}
             <div>
@@ -203,6 +275,24 @@
             padding-right: 5px;
             font-weight: bolder;
             font-size: x-large;
+        }
+    }
+
+    .adjustments {
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px black solid;
+        padding: 5px;
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="number"] {
+            width: 3em;
+            text-align: center;
         }
     }
 

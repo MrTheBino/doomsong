@@ -12,6 +12,7 @@
         resultTables,
     } from "../../utils/roll.svelte";
     import { suspense, inSuspense } from "../../utils/suspense.svelte";
+    import Consequence from "../combat/Consequence.svelte";
     import Coin from "./Coin.svelte";
     import SpinningCoin from "./SpinningCoin.svelte";
     import { loc } from "../../utils/loc";
@@ -52,7 +53,7 @@
     let [base_result_key, base_result] = $derived(
         result_table.resultFor(roll.total, roll_data.difficulty, null, is_heavy, is_larger),
     );
-    let [final_result_key, _] = $derived(
+    let [final_result_key, final_result] = $derived(
         result_table.resultFor(
             roll.total,
             roll_data.difficulty,
@@ -71,6 +72,27 @@
             neighbors.above,
         ].filter((x) => x);
     });
+    // Who gets which consequences. Attack flows have their own window for this
+    let consequences = $derived.by(() => {
+        if (roll_data.in_flow) return [];
+        return [
+            [message.speakerActor, final_result.penalties],
+            [
+                roll_data.target ? fromUuidSync(roll_data.target) : null,
+                final_result.target_penalties,
+            ],
+        ].filter(([actor, list]) => actor?.isOwner && list?.length);
+    });
+
+    // If the die could not have made a difference, the coin has to be flipped
+    let coin_hint = $derived.by(() => {
+        if (roll_data.coin_result) return null;
+        if (result_table.isOpposed && !roll_data.target) return null; // Nobody to set the difficulty
+        if (roll_data.difficulty > modifiers + 6) return "DS.roll.daunting";
+        if (roll_data.difficulty <= modifiers) return "DS.roll.trivial";
+        return null;
+    });
+
     // Entice the gm to punish poor fools with a flip of the coin
     let glow_doom = $derived(
         game.user.isGM && message.speakerActor == getDoomedActor(),
@@ -121,6 +143,9 @@
             {roll.total}
         </span>
     </div>
+    {#if coin_hint}
+        <p class="doomsong"><b>{loc(coin_hint)}</b></p>
+    {/if}
     {#if !inSuspense(roll_data.roll_suspense)}
         <div class="doomsong results">
             {#each entries_to_show as [result_key, result_entry]}
@@ -149,6 +174,16 @@
                 </div>
             {/each}
         </div>
+        {#if !inSuspense(roll_data.coin_suspense)}
+            {#each consequences as [actor, list]}
+                <div class="doomsong consequences">
+                    <b>{loc("DS.roll.apply")} {actor.name}</b>
+                    {#each list as consequence (consequence)}
+                        <Consequence {actor} {consequence} />
+                    {/each}
+                </div>
+            {/each}
+        {/if}
     {/if}
 </div>
 
@@ -176,6 +211,12 @@
                 font-weight: bold;
                 padding-inline: 5px;
             }
+        }
+
+        .consequences {
+            display: flex;
+            flex-direction: column;
+            padding-top: 5px;
         }
 
         .results {

@@ -25,6 +25,7 @@
             {
                 name: `New ${type}`,
                 [`flags.${game.system.id}.show`]: true,
+                [`flags.${game.system.id}.type`]: type,
             },
         ]);
     }
@@ -47,6 +48,17 @@
                 type="effect"
             />
         </div>
+    </div>
+
+    <div class="row">
+        <button
+            class="col-12"
+            disabled={!edit}
+            data-tooltip={loc("DS.dawn.tooltip")}
+            onclick={(e) => (stop(e), actor.newDawn())}
+        >
+            {loc("DS.dawn.button")}
+        </button>
     </div>
 
     <div class="row">

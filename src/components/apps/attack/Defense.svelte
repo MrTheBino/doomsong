@@ -21,6 +21,7 @@
         let total = defender.system.attack_difficulty; // Baseline from toughness and protection
         total +=
             (app.flow.attack.double_footing ? 2 : 1) * app.flow.footing_spent; // Dodge footing. Double if double footing
+        total += app.flow.attack.difficulty_adjust ?? 0; // Circumstances, as judged by the attacker
         total += app.flow.bonus_dodge; // Shield etc bonuses
         return total;
     });
@@ -33,6 +34,9 @@
             difficulty: total_difficulty,
             formula: app.flow.attack.formula,
             author: app.flow.attack.user,
+            speaker: ChatMessage.getSpeaker({ actor: attacker, token: attacker.token }),
+            target: app.flow.target,
+            in_flow: true,
         });
 
         // Deduct the footing!

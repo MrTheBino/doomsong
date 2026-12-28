@@ -34,7 +34,7 @@ export function componentize(text, spliterators) {
         }];
     }
     let current = spliterators[0];
-    let global = RegExp(current.regex.source, "g")
+    let global = RegExp(current.regex.source, "g" + current.regex.flags.replace("g", ""))
     let intermittent = text.replaceAll(global, (target) => {
         return `${SEPARATOR}${target}${SEPARATOR}`;
     });
@@ -55,10 +55,11 @@ export function componentize(text, spliterators) {
 }
 
 
-/** @return {Spliterator} */
+/** Turns special checks with a fixed modifier or difficulty into buttons, e.g. [attack, +3] or [fear, difficulty 7]
+ * @return {Spliterator} */
 export function roll_spliterator(actor) {
     return {
-        regex: /\[(attack|impair|corruption|fear),?\s*([+-]\d+)\]/,
+        regex: /\[(attack|corruption|death|fear|heal|impair|retreat|struggle|navigate|endure|forage|surgery),?\s*(?:([+-]\d+)|difficulty\s*(\d+))\]/i,
         callback: (match) => {
             return {
                 component: RollTag,
@@ -66,7 +67,8 @@ export function roll_spliterator(actor) {
                     text: match[0],
                     actor,
                     roll_type: match[1],
-                    bonus: Number.parseInt(match[2])
+                    bonus: match[2] ? Number.parseInt(match[2]) : 0,
+                    difficulty: match[3] ? Number.parseInt(match[3]) : undefined
                 }
             };
         }

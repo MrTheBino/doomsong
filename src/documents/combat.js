@@ -20,10 +20,10 @@ export class DoomsongCombat extends Combat {
                 new_act = this.system.act + 1;
             }
 
-            // If new_act is now 7+, change phase to retreat instead. Leave act unchanged
+            // If new_act is now 7+, change phase to end of round instead. Leave act unchanged
             if (new_act > 6) {
                 return this.update({
-                    "system.phase": "retreat"
+                    "system.phase": "end"
                 });
             } else {
                 // Otherwise, use it
@@ -36,8 +36,8 @@ export class DoomsongCombat extends Combat {
             let next = {
                 "begin": "set",
                 "set": "acts",
-                "retreat": "end",
-                "end": "begin",
+                "end": "retreat",
+                "retreat": "begin",
             }[this.system.phase] || "begin";
             let update = {
                 "system.phase": next
@@ -71,7 +71,7 @@ export class DoomsongCombat extends Combat {
             // Regress within acts, if there are remaining 
             let new_act;
             if (skipEmptyActs) {
-                new_act = this.#actsWithCombatants.filter(act => act < this.system.act)[0] ?? 0;
+                new_act = this.#actsWithCombatants.filter(act => act < this.system.act).at(-1) ?? 0;
             } else {
                 new_act = this.system.act - 1;
             }
@@ -92,9 +92,9 @@ export class DoomsongCombat extends Combat {
             let prev = {
                 "set": "begin",
                 "acts": "set",
-                "retreat": "acts",
-                "end": "retreat",
-                "begin": "end",
+                "end": "acts",
+                "retreat": "end",
+                "begin": "retreat",
             }[this.system.phase] || "begin";
 
             let update = { "system.phase": prev };
@@ -274,6 +274,15 @@ export class DoomsongCombatant extends Combatant {
                 "system.set_dice": nv
             });
         }
+    }
+
+    // Lose (negative) or gain (positive) action dice until the end of combat. We always keep between 1 and 2
+    changeAvailableDice(delta) {
+        let available_dice = Math.clamp(this.system.available_dice + delta, 1, 2);
+        return this.update({
+            "system.available_dice": available_dice,
+            "system.set_dice": this.system.set_dice.slice(0, available_dice)
+        });
     }
 
     // Clear all set dice

@@ -87,9 +87,10 @@ export const FLOW_STEPS = {
  * @typedef {object} AttackMetadata
  * @property {string} user id of the user initiating this attack
  * @property {string} attacker UUID of the actor(!) initiating this attack
- * @property {("attack_b" | "attack_p" | "attack_s")} [type] If provided, the type of damage used for selecting damage tables. 
+ * @property {("attack_b" | "attack_p" | "attack_s" | "attack_i" | "impair")} [type] If provided, the result table to use. 
  * @property {string} [formula] Determines how dice are rolled (if at all) for this attack. If not provided, the attack hits automatically, 
  *                              and will not be prompted unless dodge_footing is specified.
+ * @property {number} [difficulty_adjust] Circumstantial change to the difficulty, set by the attacker
  * @property {boolean} [double_footing] If true, then footing spent to dodge this attack is doubled
  * @property {number} [dodge_cost] If provided, then spending this much footing allows you to completely ignore the attack. Usually for "guaranteed" attacks. Still prompts a defense
  * @property {string} [effect] If provided, a flat amount of toughness loss or status to apply. Often paired with dodge_cost.

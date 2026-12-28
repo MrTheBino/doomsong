@@ -84,7 +84,7 @@
         ],
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_i.results.equal.target_penalties.0.label",
             "toughness": -1
           }
         ]
@@ -94,7 +94,7 @@
         "text": "DS.rolls.attack_i.results.over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_i.results.over.target_penalties.0.label",
             "toughness": -1
           }
         ]
@@ -104,12 +104,13 @@
         "text": "DS.rolls.attack_i.results.crest.text",
         "target_penalties": [
           {
-            "label": "Lose -2 toughness",
+            "label": "DS.rolls.attack_i.results.crest.target_penalties.0.label",
             "toughness": -2
           }
         ]
       }
-    }
+    },
+    "difficulty_from": "target"
   },
   {
     "id": "attack_b",
@@ -167,7 +168,7 @@
         ],
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_b.results.equal.target_penalties.0.label",
             "toughness": -1
           }
         ]
@@ -177,15 +178,15 @@
         "text": "DS.rolls.attack_b.results.1 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_b.results.1 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Lose -2 footing",
+            "label": "DS.rolls.attack_b.results.1 over.target_penalties.1.label",
             "footing": -2
           },
           {
-            "label": "If prone, instead lose an additional -2 toughness",
+            "label": "DS.rolls.attack_b.results.1 over.target_penalties.2.label",
             "toughness": -2
           }
         ]
@@ -195,11 +196,11 @@
         "text": "DS.rolls.attack_b.results.2 over.text",
         "target_penalties": [
           {
-            "label": "Lose -2 toughness",
+            "label": "DS.rolls.attack_b.results.2 over.target_penalties.0.label",
             "toughness": -2
           },
           {
-            "label": "A piece of armor gains the ill-fitting property",
+            "label": "DS.rolls.attack_b.results.2 over.target_penalties.1.label",
             "condition": {
               "name": "Ill Fitting Armor",
               "icon": "icons/svg/ice-aura.svg"
@@ -212,18 +213,18 @@
         "text": "DS.rolls.attack_b.results.3 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_b.results.3 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the Smashed Face injury",
+            "label": "DS.rolls.attack_b.results.3 over.target_penalties.1.label",
             "injury": {
               "name": "Smashed Face",
               "icon": "icons/svg/terror.svg"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_b.results.3 over.target_penalties.2.label",
             "resist_death": true
           }
         ]
@@ -233,19 +234,19 @@
         "text": "DS.rolls.attack_b.results.4 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 tougness",
+            "label": "DS.rolls.attack_b.results.4 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_b.results.4 over.target_penalties.1.label",
             "resist_death": true
           },
           {
-            "label": "Lose all footing",
+            "label": "DS.rolls.attack_b.results.4 over.target_penalties.2.label",
             "footing": -999
           },
           {
-            "label": "Go unconscious for d6 rounds",
+            "label": "DS.rolls.attack_b.results.4 over.target_penalties.3.label",
             "condition": {
               "name": "Unconscious",
               "icon": "icons/svg/sleep.svg"
@@ -258,21 +259,21 @@
         "text": "DS.rolls.attack_b.results.5 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 tougness",
+            "label": "DS.rolls.attack_b.results.5 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Destroy the item that blocked this attack"
+            "label": "DS.rolls.attack_b.results.5 over.target_penalties.1.label"
           },
           {
-            "label": "Gain the broken arm injury",
+            "label": "DS.rolls.attack_b.results.5 over.target_penalties.2.label",
             "injury": {
               "name": "Broken Arm",
               "icon": "icons/svg/bones.svg"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_b.results.5 over.target_penalties.3.label",
             "resist_death": true
           }
         ]
@@ -282,18 +283,18 @@
         "text": "DS.rolls.attack_b.results.6 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 tougness",
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Fall prone",
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.1.label",
             "footing": -999
           },
           {
-            "label": "Destroy a piece of armor"
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.2.label"
           },
           {
-            "label": "Suffer bludgeoning damage"
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.3.label"
           }
         ]
       },
@@ -302,12 +303,13 @@
         "text": "DS.rolls.attack_b.results.crest.text",
         "target_penalties": [
           {
-            "label": "Annihilate",
+            "label": "DS.rolls.attack_b.results.crest.target_penalties.0.label",
             "toughness": 999
           }
         ]
       }
-    }
+    },
+    "difficulty_from": "target"
   },
   {
     "id": "attack_s",
@@ -365,7 +367,7 @@
         ],
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_s.results.equal.target_penalties.0.label",
             "toughness": -1
           }
         ]
@@ -375,11 +377,11 @@
         "text": "DS.rolls.attack_s.results.1 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_s.results.1 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the bleeding condition",
+            "label": "DS.rolls.attack_s.results.1 over.target_penalties.1.label",
             "condition": {
               "name": "Bleeding",
               "icon": "icons/svg/blood.svg"
@@ -392,17 +394,17 @@
         "text": "DS.rolls.attack_s.results.2 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_s.results.2 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the Scar injury",
+            "label": "DS.rolls.attack_s.results.2 over.target_penalties.1.label",
             "injury": {
               "name": "Scar"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_s.results.2 over.target_penalties.2.label",
             "resist_death": true
           }
         ]
@@ -412,23 +414,23 @@
         "text": "DS.rolls.attack_s.results.3 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_s.results.3 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the Missing Ear permanent injury",
+            "label": "DS.rolls.attack_s.results.3 over.target_penalties.1.label",
             "injury": {
               "name": "Missing Ear (permanent)"
             }
           },
           {
-            "label": "Gain the Missing Eye permanent injury",
+            "label": "DS.rolls.attack_s.results.3 over.target_penalties.2.label",
             "injury": {
               "name": "Missing Eye (permanent)"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_s.results.3 over.target_penalties.3.label",
             "resist_death": true
           }
         ]
@@ -438,15 +440,15 @@
         "text": "DS.rolls.attack_s.results.4 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_s.results.4 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_s.results.4 over.target_penalties.1.label",
             "resist_death": true
           },
           {
-            "label": "Die in D6 rounds unless they regain at least +1 toughness"
+            "label": "DS.rolls.attack_s.results.4 over.target_penalties.2.label"
           }
         ]
       },
@@ -455,39 +457,39 @@
         "text": "DS.rolls.attack_s.results.5 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 - 1d6 toughness",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.0.label",
             "toughness": "-(1 + 1d6)"
           },
           {
-            "label": "Lose all footing",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.1.label",
             "footing": -999
           },
           {
-            "label": "Gain the Missing Leg permanent injury",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.2.label",
             "injury": {
               "name": "Missing Leg (permanent)"
             }
           },
           {
-            "label": "Gain the Missing Foot permanent injury",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.3.label",
             "injury": {
               "name": "Missing Foot (permanent)"
             }
           },
           {
-            "label": "Gain the Missing Arm permanent injury",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.4.label",
             "injury": {
               "name": "Missing Arm (permanent)"
             }
           },
           {
-            "label": "Gain the Missing Hand permanent injury",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.5.label",
             "injury": {
               "name": "Missing Hand (permanent)"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_s.results.5 over.target_penalties.6.label",
             "resist_death": true
           }
         ]
@@ -497,11 +499,11 @@
         "text": "DS.rolls.attack_s.results.6 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 - 1d6 toughness",
+            "label": "DS.rolls.attack_s.results.6 over.target_penalties.0.label",
             "toughness": "-(1 + 1d6)"
           },
           {
-            "label": "An adjacent foe with less maximum toughness than the target suffers slashing damage"
+            "label": "DS.rolls.attack_s.results.6 over.target_penalties.1.label"
           }
         ]
       },
@@ -510,12 +512,13 @@
         "text": "DS.rolls.attack_s.results.crest.text",
         "target_penalties": [
           {
-            "label": "Annihilate",
+            "label": "DS.rolls.attack_s.results.crest.target_penalties.0.label",
             "toughness": 999
           }
         ]
       }
-    }
+    },
+    "difficulty_from": "target"
   },
   {
     "id": "attack_p",
@@ -573,7 +576,7 @@
         ],
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_p.results.equal.target_penalties.0.label",
             "toughness": -1
           }
         ]
@@ -583,7 +586,7 @@
         "text": "DS.rolls.attack_p.results.1 over.text",
         "target_penalties": [
           {
-            "label": "Lose -2 toughness",
+            "label": "DS.rolls.attack_p.results.1 over.target_penalties.0.label",
             "toughness": -2
           }
         ]
@@ -593,11 +596,11 @@
         "text": "DS.rolls.attack_p.results.2 over.text",
         "target_penalties": [
           {
-            "label": "Lose -2 toughness",
+            "label": "DS.rolls.attack_p.results.2 over.target_penalties.0.label",
             "toughness": -2
           },
           {
-            "label": "Lose -2 footing",
+            "label": "DS.rolls.attack_p.results.2 over.target_penalties.1.label",
             "footing": -2
           }
         ]
@@ -607,17 +610,17 @@
         "text": "DS.rolls.attack_p.results.3 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_p.results.3 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the Missing Eye permanent injury",
+            "label": "DS.rolls.attack_p.results.3 over.target_penalties.1.label",
             "injury": {
               "name": "Missing Eye (perm)"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_p.results.3 over.target_penalties.2.label",
             "resist_death": true
           }
         ]
@@ -627,11 +630,11 @@
         "text": "DS.rolls.attack_p.results.4 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 - 1d6 toughness",
+            "label": "DS.rolls.attack_p.results.4 over.target_penalties.0.label",
             "toughness": "-(1 + 1d6)"
           },
           {
-            "label": "Gain the Bleeding condition",
+            "label": "DS.rolls.attack_p.results.4 over.target_penalties.1.label",
             "condition": {
               "name": "Bleeding",
               "icon": "icons/svg/blood.svg"
@@ -644,14 +647,14 @@
         "text": "DS.rolls.attack_p.results.5 over.text",
         "target_penalties": [
           {
-            "label": "Lose -2 toughness",
+            "label": "DS.rolls.attack_p.results.5 over.target_penalties.0.label",
             "toughness": -2
           },
           {
-            "label": "Target drops any item they are holding"
+            "label": "DS.rolls.attack_p.results.5 over.target_penalties.1.label"
           },
           {
-            "label": "Cannot move until they take an open action to free themself",
+            "label": "DS.rolls.attack_p.results.5 over.target_penalties.2.label",
             "condition": {
               "name": "Pinned",
               "icon": "icons/svg/anchor.svg"
@@ -664,22 +667,22 @@
         "text": "DS.rolls.attack_p.results.6 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 toughness",
+            "label": "DS.rolls.attack_p.results.6 over.target_penalties.0.label",
             "toughness": -1
           },
           {
-            "label": "Gain the Puncture Wound injury",
+            "label": "DS.rolls.attack_p.results.6 over.target_penalties.1.label",
             "injury": {
               "name": "Puncture Wound",
               "icon": "icons/svg/blood.svg"
             }
           },
           {
-            "label": "Resist [death]",
+            "label": "DS.rolls.attack_p.results.6 over.target_penalties.2.label",
             "resist_death": true
           },
           {
-            "label": "A foe directly behind the target loses -2 toughness"
+            "label": "DS.rolls.attack_p.results.6 over.target_penalties.3.label"
           }
         ]
       },
@@ -688,12 +691,13 @@
         "text": "DS.rolls.attack_p.results.crest.text",
         "target_penalties": [
           {
-            "label": "Annihilate",
+            "label": "DS.rolls.attack_p.results.crest.target_penalties.0.label",
             "toughness": 999
           }
         ]
       }
-    }
+    },
+    "difficulty_from": "target"
   },
   {
     "id": "corruption",
@@ -712,7 +716,18 @@
       },
       "equal": {
         "label": "DS.rolls.corruption.results.equal.label",
-        "text": "DS.rolls.corruption.results.equal.text"
+        "text": "DS.rolls.corruption.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.corruption.results.equal.penalties.0.label",
+            "condition_choice": [
+              "furious",
+              "exhausted",
+              "bleeding",
+              "uneasy"
+            ]
+          }
+        ]
       },
       "over": {
         "label": "DS.rolls.corruption.results.over.label",
@@ -733,23 +748,793 @@
     "results": {
       "skull": {
         "label": "DS.rolls.death.results.skull.label",
-        "text": "DS.rolls.death.results.skull.text"
+        "text": "DS.rolls.death.results.skull.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.death.results.skull.penalties.0.label",
+            "dead": true
+          }
+        ]
       },
       "under": {
         "label": "DS.rolls.death.results.under.label",
-        "text": "DS.rolls.death.results.under.text"
+        "text": "DS.rolls.death.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.death.results.under.penalties.0.label",
+            "toughness": -999,
+            "condition": {
+              "name": "Unconscious",
+              "icon": "icons/svg/sleep.svg"
+            }
+          }
+        ]
       },
       "equal": {
         "label": "DS.rolls.death.results.equal.label",
-        "text": "DS.rolls.death.results.equal.text"
+        "text": "DS.rolls.death.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.death.results.equal.penalties.0.label",
+            "action_dice": -1
+          },
+          {
+            "label": "DS.rolls.death.results.equal.penalties.1.label",
+            "tally": "hold_out"
+          }
+        ]
       },
       "over": {
         "label": "DS.rolls.death.results.over.label",
-        "text": "DS.rolls.death.results.over.text"
+        "text": "DS.rolls.death.results.over.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.death.results.over.penalties.0.label",
+            "action_dice": -1
+          }
+        ]
       },
       "crest": {
         "label": "DS.rolls.death.results.crest.label",
-        "text": "DS.rolls.death.results.crest.text"
+        "text": "DS.rolls.death.results.crest.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.death.results.crest.penalties.0.label",
+            "action_dice": 1
+          }
+        ]
+      }
+    },
+    "adjustments": [
+      {
+        "id": "resisted",
+        "label": "DS.rolls.death.adjustments.resisted",
+        "by": 2
+      },
+      {
+        "id": "hold_out",
+        "label": "DS.rolls.death.adjustments.hold_out",
+        "by": 1,
+        "count": true
+      }
+    ]
+  },
+  {
+    "id": "fear",
+    "label": "DS.rolls.fear.label",
+    "tooltip": "DS.rolls.fear.tooltip",
+    "default_difficulty": 5,
+    "difficulty_tooltip": "DS.rolls.fear.difficulty_tooltip",
+    "results": {
+      "skull": {
+        "label": "DS.rolls.fear.results.skull.label",
+        "text": "DS.rolls.fear.results.skull.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.fear.results.skull.penalties.0.label",
+            "check": "retreat"
+          },
+          {
+            "label": "DS.rolls.fear.results.skull.penalties.1.label",
+            "trait": "Fear of X"
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.fear.results.under.label",
+        "text": "DS.rolls.fear.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.fear.results.under.penalties.0.label",
+            "discard_dice": true
+          },
+          {
+            "label": "DS.rolls.fear.results.under.penalties.1.label",
+            "condition_choice": [
+              "uneasy"
+            ]
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.fear.results.equal.label",
+        "text": "DS.rolls.fear.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.fear.results.equal.penalties.0.label",
+            "footing": 1
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.fear.results.over.label",
+        "text": "DS.rolls.fear.results.over.text"
+      },
+      "crest": {
+        "label": "DS.rolls.fear.results.crest.label",
+        "text": "DS.rolls.fear.results.crest.text"
+      }
+    }
+  },
+  {
+    "id": "heal",
+    "label": "DS.rolls.heal.label",
+    "tooltip": "DS.rolls.heal.tooltip",
+    "default_difficulty": 5,
+    "subject": "patient",
+    "difficulty_tooltip": "DS.rolls.heal.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "healed",
+        "label": "DS.rolls.heal.adjustments.healed",
+        "by": 2
+      },
+      {
+        "id": "sturdy",
+        "label": "DS.rolls.heal.adjustments.sturdy",
+        "by": 2
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.heal.results.skull.label",
+        "text": "DS.rolls.heal.results.skull.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.heal.results.skull.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.heal.results.skull.target_penalties.1.label",
+            "toughness": -1
+          },
+          {
+            "label": "DS.rolls.heal.results.skull.target_penalties.2.label",
+            "resist_death": true
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.heal.results.under.label",
+        "text": "DS.rolls.heal.results.under.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.heal.results.under.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.heal.results.under.target_penalties.1.label",
+            "condition_choice": [
+              "furious",
+              "exhausted",
+              "bleeding",
+              "uneasy"
+            ]
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.heal.results.equal.label",
+        "text": "DS.rolls.heal.results.equal.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.heal.results.equal.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.heal.results.equal.target_penalties.1.label",
+            "toughness": "1d6",
+            "cap": true
+          },
+          {
+            "label": "DS.rolls.heal.results.equal.target_penalties.2.label",
+            "condition_choice": [
+              "furious",
+              "exhausted",
+              "bleeding",
+              "uneasy"
+            ]
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.heal.results.over.label",
+        "text": "DS.rolls.heal.results.over.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.heal.results.over.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.heal.results.over.target_penalties.1.label",
+            "toughness": "1d6",
+            "cap": true
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.heal.results.crest.label",
+        "text": "DS.rolls.heal.results.crest.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.heal.results.crest.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.heal.results.crest.target_penalties.1.label",
+            "toughness": 999,
+            "cap": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "impair",
+    "label": "DS.rolls.impair.label",
+    "tooltip": "DS.rolls.impair.tooltip",
+    "default_difficulty": 5,
+    "difficulty_from": "target",
+    "difficulty_tooltip": "DS.rolls.impair.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "trait_helps",
+        "label": "DS.rolls.impair.adjustments.trait_helps",
+        "by": 2
+      },
+      {
+        "id": "trait_hinders",
+        "label": "DS.rolls.impair.adjustments.trait_hinders",
+        "by": -2
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.impair.results.skull.label",
+        "text": "DS.rolls.impair.results.skull.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.impair.results.skull.penalties.0.label",
+            "footing": -999
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.impair.results.under.label",
+        "text": "DS.rolls.impair.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.impair.results.under.penalties.0.label",
+            "footing": -1
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.impair.results.equal.label",
+        "text": "DS.rolls.impair.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.impair.results.equal.penalties.0.label",
+            "footing": -1
+          }
+        ],
+        "target_penalties": [
+          {
+            "label": "DS.rolls.impair.results.equal.target_penalties.0.label",
+            "footing": -3
+          },
+          {
+            "label": "DS.rolls.impair.results.equal.target_penalties.1.label",
+            "condition": {
+              "name": "Pinned",
+              "icon": "icons/svg/anchor.svg"
+            }
+          },
+          {
+            "label": "DS.rolls.impair.results.equal.target_penalties.2.label",
+            "condition": {
+              "name": "Blinded",
+              "icon": "icons/svg/blind.svg"
+            }
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.impair.results.over.label",
+        "text": "DS.rolls.impair.results.over.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.impair.results.over.target_penalties.0.label",
+            "footing": -3
+          },
+          {
+            "label": "DS.rolls.impair.results.over.target_penalties.1.label",
+            "condition": {
+              "name": "Pinned",
+              "icon": "icons/svg/anchor.svg"
+            }
+          },
+          {
+            "label": "DS.rolls.impair.results.over.target_penalties.2.label",
+            "condition": {
+              "name": "Blinded",
+              "icon": "icons/svg/blind.svg"
+            }
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.impair.results.crest.label",
+        "text": "DS.rolls.impair.results.crest.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.impair.results.crest.target_penalties.0.label",
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.impair.results.crest.target_penalties.1.label",
+            "condition": {
+              "name": "Pinned",
+              "icon": "icons/svg/anchor.svg"
+            },
+            "footing": -999
+          },
+          {
+            "label": "DS.rolls.impair.results.crest.target_penalties.2.label",
+            "condition": {
+              "name": "Blinded",
+              "icon": "icons/svg/blind.svg"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "retreat",
+    "label": "DS.rolls.retreat.label",
+    "tooltip": "DS.rolls.retreat.tooltip",
+    "default_difficulty": 5,
+    "difficulty_tooltip": "DS.rolls.retreat.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "foes",
+        "label": "DS.rolls.retreat.adjustments.foes",
+        "by": 1,
+        "count": true
+      },
+      {
+        "id": "cover",
+        "label": "DS.rolls.retreat.adjustments.cover",
+        "by": 2
+      },
+      {
+        "id": "sight",
+        "label": "DS.rolls.retreat.adjustments.sight",
+        "by": -2
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.retreat.results.skull.label",
+        "text": "DS.rolls.retreat.results.skull.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.retreat.results.skull.penalties.0.label",
+            "footing": -999
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.retreat.results.under.label",
+        "text": "DS.rolls.retreat.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.retreat.results.under.penalties.0.label",
+            "exit_combat": true
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.retreat.results.equal.label",
+        "text": "DS.rolls.retreat.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.retreat.results.equal.penalties.0.label",
+            "exit_combat": true
+          },
+          {
+            "label": "DS.rolls.retreat.results.equal.penalties.1.label",
+            "condition_choice": [
+              "morose",
+              "pensive",
+              "uneasy",
+              "furious"
+            ]
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.retreat.results.over.label",
+        "text": "DS.rolls.retreat.results.over.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.retreat.results.over.penalties.0.label",
+            "exit_combat": true
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.retreat.results.crest.label",
+        "text": "DS.rolls.retreat.results.crest.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.retreat.results.crest.penalties.0.label",
+            "exit_combat": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "struggle",
+    "label": "DS.rolls.struggle.label",
+    "tooltip": "DS.rolls.struggle.tooltip",
+    "default_difficulty": 5,
+    "difficulty_tooltip": "DS.rolls.struggle.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "strong",
+        "label": "DS.rolls.struggle.adjustments.strong",
+        "by": 2
+      },
+      {
+        "id": "weak",
+        "label": "DS.rolls.struggle.adjustments.weak",
+        "by": -2
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.struggle.results.skull.label",
+        "text": "DS.rolls.struggle.results.skull.text"
+      },
+      "under": {
+        "label": "DS.rolls.struggle.results.under.label",
+        "text": "DS.rolls.struggle.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.struggle.results.under.penalties.0.label",
+            "toughness": -1
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.struggle.results.equal.label",
+        "text": "DS.rolls.struggle.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.struggle.results.equal.penalties.0.label",
+            "remove_condition": "Pinned"
+          },
+          {
+            "label": "DS.rolls.struggle.results.equal.penalties.1.label",
+            "footing": 1
+          },
+          {
+            "label": "DS.rolls.struggle.results.equal.penalties.2.label",
+            "toughness": -1
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.struggle.results.over.label",
+        "text": "DS.rolls.struggle.results.over.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.struggle.results.over.penalties.0.label",
+            "remove_condition": "Pinned"
+          },
+          {
+            "label": "DS.rolls.struggle.results.over.penalties.1.label",
+            "footing": 1
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.struggle.results.crest.label",
+        "text": "DS.rolls.struggle.results.crest.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.struggle.results.crest.penalties.0.label",
+            "remove_condition": "Pinned"
+          },
+          {
+            "label": "DS.rolls.struggle.results.crest.penalties.1.label",
+            "footing": "1d6"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "navigate",
+    "label": "DS.rolls.navigate.label",
+    "tooltip": "DS.rolls.navigate.tooltip",
+    "default_difficulty": 5,
+    "difficulty_tooltip": "DS.rolls.navigate.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "first",
+        "label": "DS.rolls.navigate.adjustments.first",
+        "by": 2
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.navigate.results.skull.label",
+        "text": "DS.rolls.navigate.results.skull.text"
+      },
+      "under": {
+        "label": "DS.rolls.navigate.results.under.label",
+        "text": "DS.rolls.navigate.results.under.text"
+      },
+      "equal": {
+        "label": "DS.rolls.navigate.results.equal.label",
+        "text": "DS.rolls.navigate.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.navigate.results.equal.penalties.0.label",
+            "condition_choice": [
+              "uneasy",
+              "furious",
+              "exhausted",
+              "morose"
+            ]
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.navigate.results.over.label",
+        "text": "DS.rolls.navigate.results.over.text"
+      },
+      "crest": {
+        "label": "DS.rolls.navigate.results.crest.label",
+        "text": "DS.rolls.navigate.results.crest.text"
+      }
+    }
+  },
+  {
+    "id": "endure",
+    "label": "DS.rolls.endure.label",
+    "tooltip": "DS.rolls.endure.tooltip",
+    "default_difficulty": 5,
+    "difficulty_tooltip": "DS.rolls.endure.difficulty_tooltip",
+    "results": {
+      "skull": {
+        "label": "DS.rolls.endure.results.skull.label",
+        "text": "DS.rolls.endure.results.skull.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.endure.results.skull.penalties.0.label",
+            "condition_choice": [
+              "starving",
+              "exhausted"
+            ]
+          },
+          {
+            "label": "DS.rolls.endure.results.skull.penalties.1.label",
+            "toughness_max": -1
+          },
+          {
+            "label": "DS.rolls.endure.results.skull.penalties.2.label",
+            "resist_death": true
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.endure.results.under.label",
+        "text": "DS.rolls.endure.results.under.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.endure.results.under.penalties.0.label",
+            "condition_choice": [
+              "starving",
+              "exhausted"
+            ]
+          },
+          {
+            "label": "DS.rolls.endure.results.under.penalties.1.label",
+            "toughness_max": -1
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.endure.results.equal.label",
+        "text": "DS.rolls.endure.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.endure.results.equal.penalties.0.label",
+            "condition_choice": [
+              "starving",
+              "exhausted"
+            ]
+          },
+          {
+            "label": "DS.rolls.endure.results.equal.penalties.1.label",
+            "toughness": -1
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.endure.results.over.label",
+        "text": "DS.rolls.endure.results.over.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.endure.results.over.penalties.0.label",
+            "condition_choice": [
+              "starving",
+              "exhausted"
+            ]
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.endure.results.crest.label",
+        "text": "DS.rolls.endure.results.crest.text"
+      }
+    }
+  },
+  {
+    "id": "forage",
+    "label": "DS.rolls.forage.label",
+    "tooltip": "DS.rolls.forage.tooltip",
+    "default_difficulty": 3,
+    "difficulty_tooltip": "DS.rolls.forage.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "party",
+        "label": "DS.rolls.forage.adjustments.party",
+        "by": 1,
+        "count": true
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.forage.results.skull.label",
+        "text": "DS.rolls.forage.results.skull.text"
+      },
+      "under": {
+        "label": "DS.rolls.forage.results.under.label",
+        "text": "DS.rolls.forage.results.under.text"
+      },
+      "equal": {
+        "label": "DS.rolls.forage.results.equal.label",
+        "text": "DS.rolls.forage.results.equal.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.forage.results.equal.penalties.0.label",
+            "gear": "Rations"
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.forage.results.over.label",
+        "text": "DS.rolls.forage.results.over.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.forage.results.over.penalties.0.label",
+            "gear": "Rations"
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.forage.results.crest.label",
+        "text": "DS.rolls.forage.results.crest.text",
+        "penalties": [
+          {
+            "label": "DS.rolls.forage.results.crest.penalties.0.label",
+            "gear": "Fine Rations"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "surgery",
+    "label": "DS.rolls.surgery.label",
+    "tooltip": "DS.rolls.surgery.tooltip",
+    "default_difficulty": 5,
+    "subject": "patient",
+    "difficulty_tooltip": "DS.rolls.surgery.difficulty_tooltip",
+    "adjustments": [
+      {
+        "id": "injuries",
+        "label": "DS.rolls.surgery.adjustments.injuries",
+        "by": 1,
+        "count": true
+      }
+    ],
+    "results": {
+      "skull": {
+        "label": "DS.rolls.surgery.results.skull.label",
+        "text": "DS.rolls.surgery.results.skull.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.surgery.results.skull.target_penalties.0.label",
+            "injury": {
+              "name": "Missing X (permanent)"
+            }
+          }
+        ]
+      },
+      "under": {
+        "label": "DS.rolls.surgery.results.under.label",
+        "text": "DS.rolls.surgery.results.under.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.surgery.results.under.target_penalties.0.label",
+            "toughness_max": -1
+          },
+          {
+            "label": "DS.rolls.surgery.results.under.target_penalties.1.label",
+            "mend": "start"
+          }
+        ]
+      },
+      "equal": {
+        "label": "DS.rolls.surgery.results.equal.label",
+        "text": "DS.rolls.surgery.results.equal.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.surgery.results.equal.target_penalties.0.label",
+            "toughness": -1
+          },
+          {
+            "label": "DS.rolls.surgery.results.equal.target_penalties.1.label",
+            "mend": "start"
+          }
+        ]
+      },
+      "over": {
+        "label": "DS.rolls.surgery.results.over.label",
+        "text": "DS.rolls.surgery.results.over.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.surgery.results.over.target_penalties.0.label",
+            "mend": "start"
+          }
+        ]
+      },
+      "crest": {
+        "label": "DS.rolls.surgery.results.crest.label",
+        "text": "DS.rolls.surgery.results.crest.text",
+        "target_penalties": [
+          {
+            "label": "DS.rolls.surgery.results.crest.target_penalties.0.label",
+            "mend": "heal"
+          }
+        ]
       }
     }
   }

@@ -1,6 +1,8 @@
 <script>
     import { stop } from "../../utils/handlers";
     import { loc } from "../../utils/loc";
+    import Componentizer from "../layout/spliterator/Componentizer.svelte";
+    import { roll_spliterator } from "../layout/spliterator/spliterator";
     import Die from "../rolls/Die.svelte";
 
     let { actor = null, moves, ...restProps } = $props();
@@ -28,6 +30,8 @@
         }
         return counts;
     });
+
+    let spliterators = $derived(actor?.isOwner ? [roll_spliterator(actor)] : []);
 
     let anySetDice = $derived(!!combatant?.system.set_dice.length);
 
@@ -60,7 +64,7 @@
                 {#each Object.values(moves[act]) as move}
                     <p>
                         <span class="name">{loc(move.name)}:</span>
-                        <span class="text">{loc(move.text)}</span>
+                        <span class="text"><Componentizer text={loc(move.text)} {spliterators} /></span>
                     </p>
                 {/each}
             </div>

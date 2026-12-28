@@ -70,7 +70,12 @@
                 "1": "Helpful",
                 "2": "Perfect",
                 "3": "Perfect and Defining"
-            }
+            },
+            "patient": "Patient",
+            "no_patient": "Target a token to choose the patient",
+            "daunting": "Daunting: the Doomcoin must be flipped.",
+            "trivial": "Trivial: the Doomcoin must be flipped.",
+            "apply": "Consequences for"
         },
         "attack": {
             "footing_spent": "Footing Spent",
@@ -93,10 +98,10 @@
             },
             "phase_detail": {
                 "begin": "<p>Each PC gains 2 action dice (minus any that have been lost or readied).  Each NPC gains 1 action die.</p>",
-                "set": "<p>First, the GM examines the relevant NPC action blocks and sets each NPC\u2019s die to match the numbered segments containing something they would like that NPC to do during the round. Alternatively, they can roll the dice and randomly assign one to each NPC (this can be good for animal NPCs or speeding up less important combatants).</p> <p>Then, players discuss what they would like to accomplish as a party during the round. Each player sets their available action dice to the number(s) that match the desired segments in the PC action block found on their character sheet.</p>",
+                "set": "<p>First, the GM examines the relevant NPC action blocks and sets each NPC’s die to match the numbered segments containing something they would like that NPC to do during the round. Alternatively, they can roll the dice and randomly assign one to each NPC (this can be good for animal NPCs or speeding up less important combatants).</p> <p>Then, players discuss what they would like to accomplish as a party during the round. Each player sets their available action dice to the number(s) that match the desired segments in the PC action block found on their character sheet.</p>",
                 "acts": "<p>The GM declares the start of Act 1.  Players who have selected [1 pip die] may move a short distance (p. 92) then spend the die to perform one action found in that segment. If they have two dice set to the same value, they perform both actions.</p><p>If more than one PC has selected , they may proceed in any order they wish. Once all PC dice showing a have been spent, the GM does the same for NPC action dice set to , moving each corresponding NPC and resolving an action found in that segment of their action block.</p><p>This is repeated for Acts 2-6, for dice showing all other faces</p>",
                 "retreat": "<p>The GM decides if any NPCs are going to either surrender or attempt a [retreat] by making the check on page 101. If all NPCs do, the combat immediately ends.</p> <p>Then, any or all PCs may surrender or [retreat] by making the check on page 101. If all PCs do, combat ends.</p> <p>If the party retreats, they may not be out of danger entirely. A new combat begins if they re-encounter the enemy or tensions flare anew.</p>",
-                "end": "<p>At this time, resolve any effects that occur at the end of the round. Any effects that occur \u2018in 1 round\u2019 resolve now, and any effects that occur \u2018in x rounds\u2019 have x reduced by 1.</p><p>If any characters have footing higher than their max footing value, it is now reduced down to their max footing.</p><p> If there are any PCs or NPCs not in the combat, they may move a long distance and take a single non-[attack] action that involves a check. If a character\u2019s out-of- combat movement brings them close to the combat (or the combat shifts closer to their location), they will be included in the next round of combat. That character gains up to their max footing.</p>"
+                "end": "<p>At this time, resolve any effects that occur at the end of the round. Any effects that occur ‘in 1 round’ resolve now, and any effects that occur ‘in x rounds’ have x reduced by 1.</p><p>If any characters have footing higher than their max footing value, it is now reduced down to their max footing.</p><p> If there are any PCs or NPCs not in the combat, they may move a long distance and take a single non-[attack] action that involves a check. If a character’s out-of- combat movement brings them close to the combat (or the combat shifts closer to their location), they will be included in the next round of combat. That character gains up to their max footing.</p>"
             },
             "control": {
                 "next": "Next Phase",
@@ -181,15 +186,30 @@
                             "0": {
                                 "label": "Lower footing by -1, (to a minimum of 1)"
                             }
+                        },
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
                         }
                     },
                     "over": {
                         "label": "Damage",
-                        "text": "The target loses -1 toughness."
+                        "text": "The target loses -1 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
+                        }
                     },
                     "crest": {
                         "label": "Paltry Critical",
-                        "text": "The target loses a total of -2 toughness."
+                        "text": "The target loses a total of -2 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -2 toughness"
+                            }
+                        }
                     }
                 }
             },
@@ -238,35 +258,117 @@
                             "0": {
                                 "label": "Lower footing by -1, (to a minimum of 1)"
                             }
+                        },
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
                         }
                     },
                     "1 over": {
                         "label": "Staggered",
-                        "text": "The target loses -1 toughness. Additionally, the target loses -2 footing. If they are prone, they instead lose an additional -2 toughness."
+                        "text": "The target loses -1 toughness. Additionally, the target loses -2 footing. If they are prone, they instead lose an additional -2 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Lose -2 footing"
+                            },
+                            "2": {
+                                "label": "If prone, instead lose an additional -2 toughness"
+                            }
+                        }
                     },
                     "2 over": {
                         "label": "Battered",
-                        "text": "The target loses -1 toughness. Additionally, the target loses an additional -1 toughness, then a piece of armour they are wearing gains the ill-fitting property."
+                        "text": "The target loses -1 toughness. Additionally, the target loses an additional -1 toughness, then a piece of armour they are wearing gains the ill-fitting property.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -2 toughness"
+                            },
+                            "1": {
+                                "label": "A piece of armor gains the ill-fitting property"
+                            }
+                        }
                     },
                     "3 over": {
                         "label": "Smashed Face",
-                        "text": "The target loses -1 toughness. Additionally, the target gains the Smashed Face injury and must resist [death]."
+                        "text": "The target loses -1 toughness. Additionally, the target gains the Smashed Face injury and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Smashed Face injury"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "4 over": {
                         "label": "Broken",
-                        "text": "The target loses -1 toughness. Additionally, the target must resist [death]. Even if they succeed, they lose all footing and are knocked unconscious for D6 rounds."
+                        "text": "The target loses -1 toughness. Additionally, the target must resist [death]. Even if they succeed, they lose all footing and are knocked unconscious for D6 rounds.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Resist [death]"
+                            },
+                            "2": {
+                                "label": "Lose all footing"
+                            },
+                            "3": {
+                                "label": "Go unconscious for d6 rounds"
+                            }
+                        }
                     },
                     "5 over": {
                         "label": "Crushed Arm",
-                        "text": "The target loses -1 toughness. Additionally, if the target blocked this [attack], the item they used to block is destroyed. Then, they gain the Broken Arm injury and must resist [death]."
+                        "text": "The target loses -1 toughness. Additionally, if the target blocked this [attack], the item they used to block is destroyed. Then, they gain the Broken Arm injury and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Destroy the item that blocked this attack"
+                            },
+                            "2": {
+                                "label": "Gain the broken arm injury"
+                            },
+                            "3": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "6 over": {
                         "label": "Shattered",
-                        "text": "The target loses -1 toughness. Additionally, target falls prone and loses all footing. A piece of armour they are wearing is destroyed and then they suffer bludgeoning damage (again)"
+                        "text": "The target loses -1 toughness. Additionally, target falls prone and loses all footing. A piece of armour they are wearing is destroyed and then they suffer bludgeoning damage (again)",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Fall prone"
+                            },
+                            "2": {
+                                "label": "Destroy a piece of armor"
+                            },
+                            "3": {
+                                "label": "Suffer bludgeoning damage"
+                            }
+                        }
                     },
                     "crest": {
                         "label": "Critical",
-                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight."
+                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Annihilate"
+                            }
+                        }
                     }
                 }
             },
@@ -315,35 +417,120 @@
                             "0": {
                                 "label": "Lower footing by -1, (to a minimum of 1)"
                             }
+                        },
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
                         }
                     },
                     "1 over": {
                         "label": "Grazed",
-                        "text": "The target loses -1 toughness. The target gains the Bleeding condition. This is not an injury."
+                        "text": "The target loses -1 toughness. The target gains the Bleeding condition. This is not an injury.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the bleeding condition"
+                            }
+                        }
                     },
                     "2 over": {
                         "label": "Scarred",
-                        "text": "The target loses -1 toughness. Target gains the Scar injury on a location of the GM\u2019s choice and must resist [death]."
+                        "text": "The target loses -1 toughness. Target gains the Scar injury on a location of the GM’s choice and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Scar injury"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "3 over": {
                         "label": "Sliced Face",
-                        "text": "The target loses -1 toughness. Target gains the Missing Ear or Eye permanent injury and must resist [death]."
+                        "text": "The target loses -1 toughness. Target gains the Missing Ear or Eye permanent injury and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Missing Ear permanent injury"
+                            },
+                            "2": {
+                                "label": "Gain the Missing Eye permanent injury"
+                            },
+                            "3": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "4 over": {
                         "label": "Guts",
-                        "text": "The target loses -1 toughness. Target must resist [death]. Even if they succeed, they will die in D6 rounds unless they gain at least +1 toughness."
+                        "text": "The target loses -1 toughness. Target must resist [death]. Even if they succeed, they will die in D6 rounds unless they gain at least +1 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Resist [death]"
+                            },
+                            "2": {
+                                "label": "Die in D6 rounds unless they regain at least +1 toughness"
+                            }
+                        }
                     },
                     "5 over": {
                         "label": "Cleaved Limb",
-                        "text": "The target loses -1 toughness. Target loses D6 additional toughness, loses all footing, gains the Missing Leg, Foot, Hand or Arm permanent injury and must resist [death]."
+                        "text": "The target loses -1 toughness. Target loses D6 additional toughness, loses all footing, gains the Missing Leg, Foot, Hand or Arm permanent injury and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 - 1d6 toughness"
+                            },
+                            "1": {
+                                "label": "Lose all footing"
+                            },
+                            "2": {
+                                "label": "Gain the Missing Leg permanent injury"
+                            },
+                            "3": {
+                                "label": "Gain the Missing Foot permanent injury"
+                            },
+                            "4": {
+                                "label": "Gain the Missing Arm permanent injury"
+                            },
+                            "5": {
+                                "label": "Gain the Missing Hand permanent injury"
+                            },
+                            "6": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "6 over": {
                         "label": "Wide Swing",
-                        "text": "The target loses -1 toughness. Target loses D6 additional toughness. If there is an adjacent foe with less maximum toughness than the target, that foe suffers slashing damage."
+                        "text": "The target loses -1 toughness. Target loses D6 additional toughness. If there is an adjacent foe with less maximum toughness than the target, that foe suffers slashing damage.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 - 1d6 toughness"
+                            },
+                            "1": {
+                                "label": "An adjacent foe with less maximum toughness than the target suffers slashing damage"
+                            }
+                        }
                     },
                     "crest": {
                         "label": "Critical",
-                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight."
+                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Annihilate"
+                            }
+                        }
                     }
                 }
             },
@@ -392,35 +579,102 @@
                             "0": {
                                 "label": "Lower footing by -1, (to a minimum of 1)"
                             }
+                        },
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
                         }
                     },
                     "1 over": {
                         "label": "Pricked",
-                        "text": "The target loses -2 toughness."
+                        "text": "The target loses -2 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -2 toughness"
+                            }
+                        }
                     },
                     "2 over": {
                         "label": "Stuck",
-                        "text": "The target loses -2 toughness. Then they lose -2 footing."
+                        "text": "The target loses -2 toughness. Then they lose -2 footing.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -2 toughness"
+                            },
+                            "1": {
+                                "label": "Lose -2 footing"
+                            }
+                        }
                     },
                     "3 over": {
                         "label": "Punctured Eye",
-                        "text": "The target loses -1 toughness. Target gains the Missing Eye permanent injury and must resist [death]."
+                        "text": "The target loses -1 toughness. Target gains the Missing Eye permanent injury and must resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Missing Eye permanent injury"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            }
+                        }
                     },
                     "4 over": {
                         "label": "Femoral Artery",
-                        "text": "The target loses -1 toughness. Target gains the Bleeding condition. This is not an injury. The target also loses D6 additional toughness."
+                        "text": "The target loses -1 toughness. Target gains the Bleeding condition. This is not an injury. The target also loses D6 additional toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 - 1d6 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Bleeding condition"
+                            }
+                        }
                     },
                     "5 over": {
                         "label": "Pinned Arm",
-                        "text": "The target loses -2 toughness. Target drops any item they are holding. They cannot move until they take an open action to free themselves."
+                        "text": "The target loses -2 toughness. Target drops any item they are holding. They cannot move until they take an open action to free themselves.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -2 toughness"
+                            },
+                            "1": {
+                                "label": "Target drops any item they are holding"
+                            },
+                            "2": {
+                                "label": "Cannot move until they take an open action to free themself"
+                            }
+                        }
                     },
                     "6 over": {
                         "label": "Impaled",
-                        "text": "The target loses -1 toughness. The target gains the Puncture Wound injury and must resist [death]. If there is a foe directly behind the target, they lose -2 toughness."
+                        "text": "The target loses -1 toughness. The target gains the Puncture Wound injury and must resist [death]. If there is a foe directly behind the target, they lose -2 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "Gain the Puncture Wound injury"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            },
+                            "3": {
+                                "label": "A foe directly behind the target loses -2 toughness"
+                            }
+                        }
                     },
                     "crest": {
                         "label": "Critical",
-                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight."
+                        "text": "The target is defeated or killed in a manner of the attacker's choosing. This could be a shot through the heart, a decapitation, or some form of non-lethal removal from the fight.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Annihilate"
+                            }
+                        }
                     }
                 }
             },
@@ -439,7 +693,12 @@
                     },
                     "equal": {
                         "label": "Imbalance",
-                        "text": "You suffer no ill effects from the corruption but gain the Furious, Exhausted, Bleeding or Uneasy condition."
+                        "text": "You suffer no ill effects from the corruption but gain the Furious, Exhausted, Bleeding or Uneasy condition.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            }
+                        }
                     },
                     "over": {
                         "label": "Shrug It Off",
@@ -458,23 +717,582 @@
                 "results": {
                     "skull": {
                         "label": "Death",
-                        "text": "You die instantly."
+                        "text": "You die instantly.",
+                        "penalties": {
+                            "0": {
+                                "label": "Die"
+                            }
+                        }
                     },
                     "under": {
                         "label": "Dying",
-                        "text": "You lose all toughness and fall unconscious. At dawn, flip the Doomcoin.  On a crest, you gain +1 toughness; on a skull, you die."
+                        "text": "You lose all toughness and fall unconscious. At dawn, flip the Doomcoin.  On a crest, you gain +1 toughness; on a skull, you die.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose all toughness and fall unconscious"
+                            }
+                        }
                     },
                     "equal": {
                         "label": "Hold Out",
-                        "text": "If you have two action dice, lose an action die. Increase the difficulty of all attempts to resist [death] by 1 until dawn."
+                        "text": "If you have two action dice, lose an action die. Increase the difficulty of all attempts to resist [death] by 1 until dawn.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose an action die, if you have two"
+                            },
+                            "1": {
+                                "label": "Resisting death is harder until dawn (+1)"
+                            }
+                        }
                     },
                     "over": {
                         "label": "Not Today",
-                        "text": "If you have two action dice, lose an action die."
+                        "text": "If you have two action dice, lose an action die.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose an action die, if you have two"
+                            }
+                        }
                     },
                     "crest": {
                         "label": "Heroic Effort",
-                        "text": "If you have one action die, gain an action die."
+                        "text": "If you have one action die, gain an action die.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain an action die, if you have one"
+                            }
+                        }
+                    }
+                },
+                "adjustments": {
+                    "resisted": "Already resisted death since dawn",
+                    "hold_out": "Held out since dawn"
+                }
+            },
+            "fear": {
+                "label": "Fear",
+                "tooltip": "This world contains horrors that would shake the bravest of hearts. You stand no chance.",
+                "difficulty_tooltip": "Always set by the effect that triggered the onset of fear.",
+                "results": {
+                    "skull": {
+                        "label": "Flight",
+                        "text": "If you are in combat, you [retreat] immediately. Otherwise, gain the Fear of X trait, with 'X' being the source of the check. If you already have a related fear, you must flee the source of your fear until you are somewhere demonstrably safe from it.",
+                        "penalties": {
+                            "0": {
+                                "label": "Make a [retreat] check"
+                            },
+                            "1": {
+                                "label": "Gain the Fear of X trait"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Freeze",
+                        "text": "If you are in combat, you discard any of your remaining action dice. If you have none, gain no action dice next round. If this check was made outside of combat, gain the Uneasy condition. If you already have the Uneasy condition, resolve the Flight result (above).",
+                        "penalties": {
+                            "0": {
+                                "label": "Discard remaining action dice"
+                            },
+                            "1": {
+                                "label": "Gain"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Fight",
+                        "text": "If you are in combat, gain +1 footing. Otherwise, you are unaffected.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain +1 footing"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Emboldened",
+                        "text": "You cannot be frightened by this specific source of fear until dawn."
+                    },
+                    "crest": {
+                        "label": "Unshakeable",
+                        "text": "If you have a Fear of X trait related to this fear, you may spend 3xp to remove it. Otherwise, you can never be frightened by this specific source of fear again."
+                    }
+                }
+            },
+            "heal": {
+                "label": "Heal",
+                "tooltip": "Balance the humours and slow the inexorable creep of damage and decay.",
+                "difficulty_tooltip": "The difficulty of healing a patient is 5. Increase the difficulty by 2 if the patient has already been healed since dawn. Increase the difficulty by 2 if the patient has more than half their max toughness.",
+                "adjustments": {
+                    "healed": "Patient already healed since dawn",
+                    "sturdy": "Patient has more than half their max toughness"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Error in Judgement",
+                        "text": "Your patient loses -1 toughness. If they have 0 toughness, they must immediately resist [death].",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Before the check: lose all footing and go prone"
+                            },
+                            "1": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Imbalanced Humours",
+                        "text": "Your patient gains the Furious, Exhausted, Bleeding or Uneasy condition, at the GM's discretion.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Before the check: lose all footing and go prone"
+                            },
+                            "1": {
+                                "label": "Gain one condition"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Excess",
+                        "text": "Your patient gains D6 toughness and resolves the Imbalanced Humours result.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Before the check: lose all footing and go prone"
+                            },
+                            "1": {
+                                "label": "Gain D6 toughness"
+                            },
+                            "2": {
+                                "label": "Gain one condition"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Balanced Humours",
+                        "text": "Your patient gains D6 toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Before the check: lose all footing and go prone"
+                            },
+                            "1": {
+                                "label": "Gain D6 toughness"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Enhanced",
+                        "text": "Your patient gains up to their max toughness.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Before the check: lose all footing and go prone"
+                            },
+                            "1": {
+                                "label": "Gain up to max toughness"
+                            }
+                        }
+                    }
+                }
+            },
+            "impair": {
+                "label": "Impair",
+                "tooltip": "You are always larger than a man on his back. Break the knees, then break the bastard.",
+                "difficulty_tooltip": "Equals the defender's current toughness plus protection. The defender may choose to spend footing in order to dodge. This increases the difficulty by 1 for each footing spent. The difficulty is increased or decreased by 2 if the defender has a relevant trait, such as using Burly or Small to stave off an attempt to topple them.",
+                "adjustments": {
+                    "trait_helps": "A trait helps the defender",
+                    "trait_hinders": "A trait hinders the defender"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Fumble",
+                        "text": "Something goes wrong. You lose or break your weapon, your foe may take an opportunity action, you lose all footing and fall prone, or an unintended target suffers damage. Alternatively, the GM may decide your fumble has some other terrible consequence.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose all footing and fall prone"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Off Balance",
+                        "text": "You lose -1 footing.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose -1 footing"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Clumsy Success",
+                        "text": "You lose -1 footing, then resolve the impair effect.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose -1 footing"
+                            }
+                        },
+                        "target_penalties": {
+                            "0": {
+                                "label": "Topple: lose -3 footing"
+                            },
+                            "1": {
+                                "label": "Grab or Pin"
+                            },
+                            "2": {
+                                "label": "Blind: next sight check is hasty"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Success",
+                        "text": "Resolve the impair effect.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Topple: lose -3 footing"
+                            },
+                            "1": {
+                                "label": "Grab or Pin"
+                            },
+                            "2": {
+                                "label": "Blind: next sight check is hasty"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Critical",
+                        "text": "Resolve a critical impair effect.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Topple: lose all footing"
+                            },
+                            "1": {
+                                "label": "Grab or Pin (and topple)"
+                            },
+                            "2": {
+                                "label": "Blind: all sight checks are hasty until cleared"
+                            }
+                        }
+                    }
+                }
+            },
+            "retreat": {
+                "label": "Retreat",
+                "tooltip": "A coward dies a hundred timid deaths. A hero dies once in a blaze that shakes the land entire.",
+                "difficulty_tooltip": "The difficulty of retreating is 5. Increase the difficulty by 1 for each dangerous foe within a short distance. Increase the difficulty by 2 to cover an adjacent ally's retreat; the ally may Withdraw without making a check. Decrease the difficulty by 2 if there is a way to break the opponent's line of sight.",
+                "adjustments": {
+                    "foes": "Dangerous foes within a short distance",
+                    "cover": "Covering an adjacent ally's retreat",
+                    "sight": "Can break line of sight"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Fall",
+                        "text": "Lose all footing and fall prone. You fail to retreat.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose all footing and fall prone"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Costly Escape",
+                        "text": "One foe in the combat can move a short distance and take an opportunity action against you. Unless you become prone or pinned during this action, you may then move a long distance and exit the combat.",
+                        "penalties": {
+                            "0": {
+                                "label": "Exit the combat"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Rout",
+                        "text": "You escape in a disorderly fashion. Move a long distance and exit the combat. Then gain the Morose, Pensive, Uneasy or Furious condition.",
+                        "penalties": {
+                            "0": {
+                                "label": "Exit the combat"
+                            },
+                            "1": {
+                                "label": "Gain one condition"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Withdraw",
+                        "text": "Move a long distance and exit the combat.",
+                        "penalties": {
+                            "0": {
+                                "label": "Exit the combat"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Parting Action",
+                        "text": "Take an open action, then move a long distance and exit the combat.",
+                        "penalties": {
+                            "0": {
+                                "label": "Exit the combat"
+                            }
+                        }
+                    }
+                }
+            },
+            "struggle": {
+                "label": "Struggle",
+                "tooltip": "Resist with muscle, spirit, force of will and the knowledge that failure means the end of you.",
+                "difficulty_tooltip": "Most times, the difficulty is set by the effect that pinned the character. If not, it is 5. Increase the difficulty by 2 if the foe pinning the character is Burly or Large. Decrease the difficulty by 2 if the foe pinning the character is Small or Weak.",
+                "adjustments": {
+                    "strong": "The foe is Burly or Large",
+                    "weak": "The foe is Small or Weak"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Slip",
+                        "text": "An adjacent foe may take an opportunity action. If they do not, you become completely pinned and cannot make this check again during this combat."
+                    },
+                    "under": {
+                        "label": "Failure",
+                        "text": "You fail to escape and lose -1 toughness.",
+                        "penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Desperate Escape",
+                        "text": "You escape and gain +1 footing, but lose -1 toughness.",
+                        "penalties": {
+                            "0": {
+                                "label": "No longer pinned"
+                            },
+                            "1": {
+                                "label": "Gain +1 footing"
+                            },
+                            "2": {
+                                "label": "Lose -1 toughness"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Escape",
+                        "text": "You escape and gain +1 footing.",
+                        "penalties": {
+                            "0": {
+                                "label": "No longer pinned"
+                            },
+                            "1": {
+                                "label": "Gain +1 footing"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Indomitable",
+                        "text": "You escape and gain D6 footing. If there is a foe adjacent, you may take an opportunity action.",
+                        "penalties": {
+                            "0": {
+                                "label": "No longer pinned"
+                            },
+                            "1": {
+                                "label": "Gain D6 footing"
+                            }
+                        }
+                    }
+                }
+            },
+            "navigate": {
+                "label": "Navigate",
+                "tooltip": "The hanged man was a disturbing sight, if only because we saw him three hours ago.",
+                "difficulty_tooltip": "The difficulty of navigation is 5. Increase the difficulty by 2 if this is the first time the character has visited the area they are trying to navigate.",
+                "adjustments": {
+                    "first": "First visit to this area"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Completely Lost",
+                        "text": "You wander aimlessly, making no forward progress for the entire day. The GM may also decide that you attract the attention of a dangerous foe."
+                    },
+                    "under": {
+                        "label": "Familiarity",
+                        "text": "Though you do not find your destination, you stumble across an interesting location in the area. The exact details are decided by the GM."
+                    },
+                    "equal": {
+                        "label": "Slow Going",
+                        "text": "You arrive at your destination much later than desired. Each character in the party gains the Uneasy, Furious, Exhausted or Morose condition. Each player decides which one they gain.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Success",
+                        "text": "You reach the desired destination without too much trouble."
+                    },
+                    "crest": {
+                        "label": "Memorised",
+                        "text": "You find your way easily. In addition to this, you never need to [navigate] in this area ever again."
+                    }
+                }
+            },
+            "endure": {
+                "label": "Endure",
+                "tooltip": "Aching flesh, exhausted mind, empty belly. Push on or feel the last of your strength fade away.",
+                "difficulty_tooltip": "Always set by the effect that triggered the endure.",
+                "results": {
+                    "skull": {
+                        "label": "Fading",
+                        "text": "Gain the Starving or Exhausted condition. If you already have it, you lose -1 max toughness, which can be regained by eating a ration [ds:123] or spending your downtime resting [ds:105]. After inflicting the loss of toughness, you must resist [death].",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            },
+                            "1": {
+                                "label": "Lose -1 max toughness"
+                            },
+                            "2": {
+                                "label": "Resist [death]"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Failing Body",
+                        "text": "Gain the Starving or Exhausted condition. If you already have it, lose -1 max toughness. This toughness can be regained by eating a ration [ds:123] or spending your downtime resting [ds:105].",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            },
+                            "1": {
+                                "label": "Lose -1 max toughness"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Holding On",
+                        "text": "Gain the Starving or Exhausted condition. If you already have it, lose -1 toughness. Note that this is not a loss of maximum toughness.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            },
+                            "1": {
+                                "label": "Lose -1 toughness"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Stamina",
+                        "text": "Gain the Starving or Exhausted condition, if possible.",
+                        "penalties": {
+                            "0": {
+                                "label": "Gain one condition"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Iron-willed",
+                        "text": "You successfully withstand the harsh conditions."
+                    }
+                }
+            },
+            "forage": {
+                "label": "Forage",
+                "tooltip": "Feed the wolf inside or its growl will turn to tearing bite, consuming flesh from within.",
+                "difficulty_tooltip": "The difficulty of foraging is 3. Increase the difficulty by 1 for each other member of the party.",
+                "adjustments": {
+                    "party": "Other members of the party"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Barren Landscape",
+                        "text": "Your search fails. You find nothing worth eating."
+                    },
+                    "under": {
+                        "label": "Fruitless",
+                        "text": "You search for a short time before deciding it is useless. You may either: stop looking and choose a different downtime task; or flip the Doomcoin."
+                    },
+                    "equal": {
+                        "label": "Scant Vegetation",
+                        "text": "Gain an amount of rations as gear, equal to half (rounded up) of the entire party [ds:123].",
+                        "penalties": {
+                            "0": {
+                                "label": "Add Rations to your gear"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "Small Game",
+                        "text": "Gain an amount of rations as gear, equal to the amount of people in the party [ds:123].",
+                        "penalties": {
+                            "0": {
+                                "label": "Add Rations to your gear"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Large Game",
+                        "text": "Gain an amount of fine rations as gear, equal to the amount of people in the party [ds:123].",
+                        "penalties": {
+                            "0": {
+                                "label": "Add Fine Rations to your gear"
+                            }
+                        }
+                    }
+                }
+            },
+            "surgery": {
+                "label": "Surgery",
+                "tooltip": "If you thought an arrow was the most painful thing you'd experience, I bear bad tidings.",
+                "difficulty_tooltip": "The difficulty of performing surgery is 5. Increase the difficulty by 1 for each injury the patient has, not including the one currently being treated.",
+                "adjustments": {
+                    "injuries": "Other injuries of the patient"
+                },
+                "results": {
+                    "skull": {
+                        "label": "Slipped Blade",
+                        "text": "You make matters worse. The patient gains the Missing X permanent injury, where X is the location you were treating.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Gain the Missing X permanent injury"
+                            }
+                        }
+                    },
+                    "under": {
+                        "label": "Costly Recovery",
+                        "text": "Reduce the patient's maximum toughness by 1. Then resolve the 'On the Mend' result.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 max toughness"
+                            },
+                            "1": {
+                                "label": "On the Mend (2D6 days)"
+                            }
+                        }
+                    },
+                    "equal": {
+                        "label": "Complications",
+                        "text": "Reduce the patient's toughness by 1. Then resolve the 'On the Mend' result.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Lose -1 toughness"
+                            },
+                            "1": {
+                                "label": "On the Mend (2D6 days)"
+                            }
+                        }
+                    },
+                    "over": {
+                        "label": "On the Mend",
+                        "text": "Mark the injury as 'On the Mend', then roll 2D6. The injury will be Healed in that many days.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "On the Mend (2D6 days)"
+                            }
+                        }
+                    },
+                    "crest": {
+                        "label": "Healed",
+                        "text": "The injury is removed as a condition. If it was a permanent injury, the patient gains a trait of the same name.",
+                        "target_penalties": {
+                            "0": {
+                                "label": "Healed"
+                            }
+                        }
                     }
                 }
             }
@@ -528,6 +1346,27 @@
                 "name": "Withdraw",
                 "text": "Ready this die. Spend it to make a focused [retreat] in the next phase [ds:101]."
             }
+        },
+        "conditions": {
+            "furious": "Furious",
+            "exhausted": "Exhausted",
+            "bleeding": "Bleeding",
+            "uneasy": "Uneasy",
+            "morose": "Morose",
+            "pensive": "Pensive",
+            "starving": "Starving"
+        },
+        "consequence": {
+            "no_combat": "{name} is not in the current combat.",
+            "no_injury": "No injuries to treat",
+            "has_condition": "{name} already has the {condition} condition.",
+            "mending": "on the mend, {days} days",
+            "not_automated": "This isn't automated yet"
+        },
+        "dawn": {
+            "button": "New Dawn",
+            "tooltip": "Forget that this character resisted death or was healed since the last dawn.",
+            "done": "A new day dawns for {name}."
         }
     }
 }

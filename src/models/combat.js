@@ -9,7 +9,7 @@ export class CombatModel extends DoomsongDataModel {
             // Currently set out action dice
             phase: new fields.StringField({
                 initial: "begin",
-                choices: ["begin", "set", "acts", "retreat", "end"]
+                choices: ["begin", "set", "acts", "end", "retreat"]
             }),
             act: new fields.NumberField({ integer: true, min: 1, initial: 1, max: 6})
         };

@@ -1,6 +1,7 @@
 import { DOOMSONG } from "../consts";
 import { AttackFlowApp } from "../apps/dodge_prompt.svelte";
 import { onReceiveSuspense } from "./suspense.svelte";
+import { onReceiveTally } from "./adjustments";
 import { onReceiveSetDoom } from "../components/doomcoin/doomcoin_tracker.svelte";
 
 export function initSockets() {
@@ -15,6 +16,9 @@ export function initSockets() {
                 break;
             case DOOMSONG.socket.doom: 
                 onReceiveSetDoom(payload);
+                break;
+            case DOOMSONG.socket.tally:
+                onReceiveTally(payload);
                 break;
             default:
                 ui.notifications.warn(`Unhandled doomsong event type ${type}`);

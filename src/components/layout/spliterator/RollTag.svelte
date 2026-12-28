@@ -7,10 +7,11 @@
      *  text: string,
      *  actor: Actor,
      *  roll_type: string,
-     *  bonus: number
+     *  bonus: number,
+     *  difficulty: number | undefined
      * })}
      */
-    let { text, actor, roll_type, bonus } = $props();
+    let { text, actor, roll_type, bonus, difficulty } = $props();
 
     let fixed_roll_type = $derived.by(() => {
         let base = roll_type.trim().toLocaleLowerCase()
@@ -25,6 +26,7 @@
         RollerApp.prompt(actor, {
             roll: {
                 roll_type: fixed_roll_type,
+                difficulty,
                 preset_choices: {
                     extras: bonus
                 }
@@ -34,11 +36,15 @@
     }
 </script>
 
-<button onclick={onclick}> {text} </button>
+<button type="button" {onclick}>{text}</button>
 
 <style lang="scss"> 
     button {
         display: inline;
         padding: 0px 4px;
+        width: unset;
+        height: unset;
+        min-height: unset;
+        pointer-events: all;
     }
 </style>

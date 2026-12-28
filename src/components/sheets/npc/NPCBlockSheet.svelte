@@ -2,10 +2,13 @@
     import TraitDisplay from "../../fields/TraitDisplay.svelte";
     import Shield from "../../combat/Shield.svelte";
     import Moves from "../../combat/Moves.svelte";
+    import Componentizer from "../../layout/spliterator/Componentizer.svelte";
+    import { roll_spliterator } from "../../layout/spliterator/spliterator";
     import { stop } from "../../../utils/handlers";
     let { app, context } = $props();
     let actor = $derived(context.actor);
     let edit = $derived(app.isEditable);
+    let spliterators = $derived(actor.isOwner ? [roll_spliterator(actor)] : []);
 </script>
 
 <div class="frame-body">
@@ -35,7 +38,7 @@
                     {ability.name}.
                 </span>
                 <span class="text">
-                    {ability.system.sorted_ranks[0]?.text}
+                    <Componentizer text={ability.system.sorted_ranks[0]?.text} {spliterators} />
                 </span>
             </p>
         {/each}

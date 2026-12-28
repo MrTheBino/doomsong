@@ -3,11 +3,9 @@
     let { text, spliterators } = $props();
 
 
-    let components = $derived(componentize(text, spliterators));
+    let components = $derived(componentize(text ?? "", spliterators));
 </script>
 
-<p>
-    {#each components as {component: Component, props}}
-        <Component {...props} />
-    {/each}
-</p>
+{#each components as {component: Component, props}}
+    <Component {...props} />
+{/each}

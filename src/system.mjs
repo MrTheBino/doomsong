@@ -47,6 +47,12 @@ Hooks.once('init', async function () {
     },
     calendar: {
       init: initCalendar
+    },
+    // Forget who resisted death or was healed since the last dawn, for everyone
+    newDawn: async () => {
+      let tokens = canvas.scene?.tokens.contents ?? [];
+      let actors = new Set([...game.actors, ...tokens.map(t => t.actor)].filter(a => a?.isOwner && a.getFlag(game.system.id, "since_dawn")));
+      for (let actor of actors) await actor.newDawn();
     }
   };
 });
