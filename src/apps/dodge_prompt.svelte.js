@@ -28,9 +28,7 @@ export class AttackFlowApp extends SvelteApplicationMixin(foundry.applications.a
 
     // Cleanup
     async close(options) {
-        if (this.flow.attack.attack_id) {
-            delete IN_PROGRESS_APPS[this.flow.attack.attack_id];
-        }
+        delete IN_PROGRESS_APPS[this.flow.attack_id];
         return super.close(options);
     }
 
@@ -59,8 +57,14 @@ export class AttackFlowApp extends SvelteApplicationMixin(foundry.applications.a
                         title: `${attacker.name} attacks ${defender.name}`
                     },
                 });
+                let others = Object.keys(IN_PROGRESS_APPS).length;
                 IN_PROGRESS_APPS[flow.attack_id] = prompt;
                 await prompt.render({ force: true });
+                // An attack on several targets opens several windows. Don't stack them exactly
+                if (others) {
+                    let { left, top } = prompt.position;
+                    prompt.setPosition({ left: left + others * 40, top: top + others * 40 });
+                }
             }
         }
     }
@@ -96,14 +100,13 @@ export const FLOW_STEPS = {
  * @property {WeaponSummary} [weapon] What we attack with
  * @property {boolean} [larger] Whether the attacker is larger than the target
  * @property {boolean} [double_footing] If true, then footing spent to dodge this attack is doubled
+ * @property {boolean} [ignore_protection] If true, the protection of the target does not count
+ * @property {boolean} [no_dodge] If true, footing can only be spent to block with a shield
+ * @property {boolean} [no_block] If true, shields are of no use
+ * @property {string} [undefended_formula] Replaces the formula if the target spends no footing
  * @property {number} [dodge_cost] If provided, then spending this much footing allows you to completely ignore the attack. Usually for "guaranteed" attacks. Still prompts a defense
+ * @property {boolean} [dodge_needs_shield] If true, dodge_cost is only an option with a shield
  * @property {string} [effect] If provided, a flat amount of toughness loss or status to apply. Often paired with dodge_cost.
- */
-
-/** Provided by the Roller app to initiate an attack. Will be processed into an "AttackFlow" and emitted via socket
- * @typedef {object} InitiateAttackParams
- * @property {TokenDocument[]} targets An array of target token documents
- * @property {AttackMetadata} attack Attack metadata
  */
 
 /** A specific attack in progress. 
@@ -138,36 +141,31 @@ export function broadcastFlow(flow) {
 }
 
 
-/** Begin an attack flow. User should be a user id. Attacker should be an actor, targets should be an array of actors, bonus should be a flat number indicating the original to-hit 
- * @param {InitiateAttackParams} data 
+/** 
+ * Begin an attack on a single target. For several targets, call this once for each
+ * @param {TokenDocument} target
+ * @param {AttackMetadata} attack
  * @returns {AttackFlow | null} Null iff nobody can handle the attack
  */
-export function initiateAttack(data) {
-    for (let target of data.targets) {
-        let owners = onlineOwners(target);
-        if (owners.length == 0) {
-            ui.notifications.error("Nobody is online who has sufficient ownership to handle this attack");
-            return null;
-        } else {
-            /** @type {AttackFlow} */
-            let flow = {
-                attack_id: foundry.utils.randomID(),
-                attack: data.attack,
-                target: target.uuid,
-                footing_spent: 0,
-                bonus_dodge: 0,
-                blocking: true,
-                step: FLOW_STEPS.DEFENSE
-            };
-            if (data.attack.formula || data.attack.dodge_cost) {
-                // The defender needs a chance to respond
-                flow.step = FLOW_STEPS.DEFENSE;
-            } else if (data.attack.effect) {
-                // It still does something, but does not need a roll. Skip to the resolution step
-                flow.step = FLOW_STEPS.RESOLVE;
-            }
-            broadcastFlow(flow);
-            return flow;
-        }
+export function initiateAttack(target, attack) {
+    if (onlineOwners(target).length == 0) {
+        ui.notifications.error(game.i18n.format("DS.attack.no_owner", { name: target.name }));
+        return null;
     }
+    /** @type {AttackFlow} */
+    let flow = {
+        attack_id: foundry.utils.randomID(),
+        attack,
+        target: target.uuid,
+        footing_spent: 0,
+        bonus_dodge: 0,
+        blocking: true,
+        step: FLOW_STEPS.DEFENSE
+    };
+    if (!attack.formula && !attack.dodge_cost && attack.effect) {
+        // It still does something, but does not need a roll. Skip to the resolution step
+        flow.step = FLOW_STEPS.RESOLVE;
+    }
+    broadcastFlow(flow);
+    return flow;
 }

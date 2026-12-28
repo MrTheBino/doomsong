@@ -1,5 +1,6 @@
 import RollTag from "./RollTag.svelte";
 import NullTag from "./NullTag.svelte";
+import { readAttackText } from "../../../utils/attack_text";
 
 /**
  * A unit that turns text into component-izable tokens
@@ -70,16 +71,19 @@ function attackType(match) {
  * @return {Spliterator} */
 export function roll_spliterator(actor) {
     return {
-        regex: /\[(attack|corruption|death|fear|heal|impair|retreat|struggle|navigate|endure|forage|surgery),?\s*(?:([+-]\d+)|difficulty\s*(\d+))\]/i,
+        regex: /\[(attacks?|corruption|death|fear|heal|impairs?|retreat|struggle|navigate|endure|forage|surgery),?\s*(?:([+-]\d+)|difficulty\s*(\d+))\]/i,
         callback: (match) => {
+            let check = match[1].toLowerCase().replace(/^(attack|impair)s$/, "$1");
+            let opposed = check == "attack" || check == "impair";
             return {
                 component: RollTag,
                 props: {
                     text: match[0],
                     actor,
-                    roll_type: match[1].toLowerCase() == "attack" ? attackType(match) : match[1],
+                    roll_type: check == "attack" ? attackType(match) : check,
                     bonus: match[2] ? Number.parseInt(match[2]) : 0,
-                    difficulty: match[3] ? Number.parseInt(match[3]) : undefined
+                    difficulty: match[3] ? Number.parseInt(match[3]) : undefined,
+                    attack_text: opposed ? readAttackText(match.input, match.index, match.index + match[0].length) : null
                 }
             };
         }

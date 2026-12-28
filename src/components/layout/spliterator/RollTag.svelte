@@ -7,10 +7,11 @@
      *  actor: Actor,
      *  roll_type: string,
      *  bonus: number,
-     *  difficulty: number | undefined
+     *  difficulty: number | undefined,
+     *  attack_text: import("../../../utils/attack_text").AttackText | null
      * })}
      */
-    let { text, actor, roll_type, bonus, difficulty } = $props();
+    let { text, actor, roll_type, bonus, difficulty, attack_text = null } = $props();
 
     let fixed_roll_type = $derived(roll_type.trim().toLowerCase());
 
@@ -20,6 +21,7 @@
             roll: {
                 roll_type: fixed_roll_type,
                 difficulty,
+                attack_text,
                 preset_choices: {
                     extras: bonus
                 }

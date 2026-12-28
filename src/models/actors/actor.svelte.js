@@ -92,9 +92,10 @@ export class ActorModel extends DoomsongDataModel {
      * @param {string | null} attack_type The result table used, as some armor resists some of them
      * @returns {number}
      */
-    attackDifficulty(attack_type = null) {
-        let total = this.toughness.value + this.total_protection;
-        if (attack_type == "attack_s" && this.worn_armor[0]?.system.properties.has("slash_resistant")) total += 1;
+    attackDifficulty(attack_type = null, ignore_protection = false) {
+        let total = this.toughness.value;
+        if (!ignore_protection) total += this.total_protection;
+        if (!ignore_protection && attack_type == "attack_s" && this.worn_armor[0]?.system.properties.has("slash_resistant")) total += 1;
         return Math.max(total, this.min_difficulty || 0);
     }
 

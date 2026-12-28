@@ -485,11 +485,12 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
 /** Get the current attack difficulty
  * 
  * @param {string} roll_type The result table used
+ * @param {boolean} ignore_protection Whether the attack ignores protection
  * @returns {number}
  */
-export function currentAttackDifficulty(roll_type) {
+export function currentAttackDifficulty(roll_type, ignore_protection = false) {
     if (targetedTokens().length > 0) {
-        return targetedTokens()[0].actor?.system.attackDifficulty?.(roll_type) ?? 5;
+        return targetedTokens()[0].actor?.system.attackDifficulty?.(roll_type, ignore_protection) ?? 5;
     }
     return 0; // If you're attacking like, a wall or something? This shouldn't ever really happen.
 }

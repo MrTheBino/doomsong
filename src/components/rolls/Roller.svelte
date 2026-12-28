@@ -21,6 +21,7 @@
 
     /** @import {RollerApp} from "../../apps/roll_app.svelte" */
     /** @import {WeaponSummary} from "../../utils/gear_rules" */
+    /** @import {AttackText} from "../../utils/attack_text" */
 
     /**
      * @type {({ app: RollerApp })}
@@ -53,6 +54,36 @@
     );
     let choices = $state(defaultChoices());
 
+    // Special rules of creature attacks. Those with a condition are up to the user
+    /** @type {(AttackText | null)} */
+    let attack_text = $derived(
+        result_table.isOpposed ? (app.options.roll?.attack_text ?? null) : null,
+    );
+    let rules_active = $state(
+        (app.options.roll?.attack_text?.rules ?? []).map((r) => !r.when),
+    );
+    let rules = $derived(attack_text?.rules ?? []);
+    function activeRule(id) {
+        return rules.find((r, i) => r.id == id && rules_active[i]) ?? null;
+    }
+    let ignore_protection = $derived(!!activeRule("ignore_protection"));
+    // The type of roll the text asks for
+    let suggested_mode = $derived.by(() => {
+        if (!attack_text) return null;
+        if (activeRule("focused")) return "focused";
+        return activeRule("hasty") ? "hasty" : "standard";
+    });
+
+    // Everyone we are going to attack. Guilds and tokens without an actor can't defend themselves
+    let targets = $derived(
+        result_table.isOpposed
+            ? targetedTokens()
+                  .map((t) => t.document)
+                  .filter((t) => t.actor?.system.toughness)
+            : [],
+    );
+    let max_targets = $derived(attack_text?.max_targets ?? 1);
+
     // Who we are working on, for checks like [heal]
     let patient = $derived(
         result_table.hasPatient
@@ -76,7 +107,7 @@
     let base_difficulty = $derived(
         fixed_difficulty ??
             (result_table.isOpposed
-                ? currentAttackDifficulty(roll_type)
+                ? currentAttackDifficulty(roll_type, ignore_protection)
                 : result_table.defaultDifficulty),
     );
     let difficulty = $derived(
@@ -105,9 +136,16 @@
             !target_token ||
             !areAdjacent(attacker_token, target_token),
     );
-    let larger = $derived(
+    let guessed_larger = $derived(
         is_attack && guessLarger(app.actor, attacker_token, target_token),
     );
+    let larger = $derived(guessed_larger);
+
+    // The user judges the first target. Unless they disagreed with our guess, we also guess for the others
+    function largerThan(target) {
+        if (larger != guessed_larger) return larger;
+        return is_attack && guessLarger(app.actor, attacker_token, target);
+    }
     let weapon_used = $derived(
         app.actor.currentCombatant?.system.used_weapons.includes(weapon?.id),
     );
@@ -146,23 +184,39 @@
             (requires_dexterity ? dexterity_modifier : 0);
         if (weapon?.id) app.actor.currentCombatant?.markWeaponUsed(weapon.id);
         app._callback_on_close = false;
-        // Guilds and tokens without an actor can't defend themselves
-        let targets = targetedTokens()
-            .map((t) => t.document)
-            .filter((t) => t.actor?.system.toughness);
-        if (result_table.isOpposed && targets.length != 0) {
-            let flow = initiateAttack({
-                targets,
-                attack: {
-                    user: game.user.id,
-                    attacker: app.actor.uuid,
-                    type: roll_type,
-                    formula: formulaFor(mode, total_bonuses),
-                    difficulty_adjust: difficulty - currentAttackDifficulty(roll_type),
-                    weapon,
-                    larger,
-                },
-            });
+        let heavy_damage = !!activeRule("heavy_damage");
+        if (targets.length != 0) {
+            let no_defense = !!activeRule("no_defense");
+            let avoidable = activeRule("avoidable");
+            let attack = {
+                user: game.user.id,
+                attacker: app.actor.uuid,
+                type: roll_type,
+                formula: formulaFor(mode, total_bonuses),
+                difficulty_adjust:
+                    difficulty -
+                    currentAttackDifficulty(roll_type, ignore_protection),
+                weapon,
+                double_footing: !!activeRule("double_footing"),
+                ignore_protection,
+                no_dodge: no_defense || !!activeRule("no_dodge"),
+                no_block: no_defense || !!activeRule("no_block"),
+                undefended_formula: activeRule("undefended_focused")
+                    ? formulaFor("focused", total_bonuses)
+                    : null,
+                dodge_cost: avoidable?.value ?? null,
+                dodge_needs_shield: avoidable?.needs_shield ?? false,
+            };
+            let flow = null;
+            for (let target of targets) {
+                for (let i = 0; i < (activeRule("repeat")?.value ?? 1); i++) {
+                    let started = initiateAttack(target, {
+                        ...attack,
+                        larger: heavy_damage || largerThan(target),
+                    });
+                    flow ??= started;
+                }
+            }
             if (app.callback) app.callback(flow);
         } else {
             let formula = formulaFor(mode, total_bonuses);
@@ -176,7 +230,7 @@
                 }),
                 target: patient?.uuid,
                 weapon,
-                larger,
+                larger: larger || heavy_damage,
             }).then((result) => {
                 if (app.callback) app.callback(result.message);
             });
@@ -280,6 +334,38 @@
             {/if}
         </div>
     {/if}
+    {#if targets.length > 1 || rules.length || max_targets > 1}
+        <div class="adjustments attack-rules">
+            {#if targets.length > 1 || max_targets > 1}
+                <div>
+                    <b>{loc("DS.attack.targets")}:</b>
+                    {targets.map((t) => t.name).join(", ") || "-"}
+                    {#if max_targets > 1}
+                        ({max_targets == Infinity
+                            ? loc("DS.attack.any_targets")
+                            : game.i18n.format("DS.attack.max_targets", { max: max_targets })})
+                    {/if}
+                </div>
+            {/if}
+            {#if targets.length > max_targets}
+                <div class="warning">
+                    <i class="fas fa-warning"></i>
+                    {game.i18n.format("DS.attack.too_many_targets", {
+                        count: targets.length,
+                        max: max_targets,
+                    })}
+                </div>
+            {/if}
+            {#each rules as rule, i}
+                <label>
+                    <input type="checkbox" name="rule_{rule.id}" bind:checked={rules_active[i]} />
+                    <span>
+                        {game.i18n.format(`DS.attack.rules.${rule.id}`, { value: rule.value })}{#if rule.when}: <i>{rule.when}</i>{/if}
+                    </span>
+                </label>
+            {/each}
+        </div>
+    {/if}
     <div class="roll-options">
         {#each ["traits", "gear", "conditions", "allies"] as category}
             <div>
@@ -338,6 +424,8 @@
         {#each [["hasty", is_attack ? "light" : "hasty"], ["standard", "standard"], ["focused", is_attack ? "heavy" : "focused"]] as [mode, label]}
             <button
                 onclick={() => roll(mode)}
+                class={{ suggested: mode == suggested_mode }}
+                data-tooltip={mode == suggested_mode ? loc("DS.attack.suggested") : null}
                 disabled={weapon && !canStrike(weapon.properties, mode)}
             >
                 {loc(`DS.roll.type.${label}`)}
@@ -465,6 +553,13 @@
 
         button {
             flex-grow: 1;
+
+            &.suggested {
+                color: black;
+                background: white;
+                border: 3px double black;
+                font-weight: bold;
+            }
 
             &:disabled {
                 opacity: 50%;

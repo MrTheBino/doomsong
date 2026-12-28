@@ -89,7 +89,28 @@
             "weapon_used": "This weapon was already used to attack this round.",
             "at_reach": "Target is at the end of its reach",
             "larger": "Attacker is larger than the target",
-            "larger_tooltip": "Larger attackers can deal heavy damage with any strike"
+            "larger_tooltip": "Larger attackers can deal heavy damage with any strike",
+            "no_owner": "Nobody who can defend {name} is online",
+            "targets": "Targets",
+            "max_targets": "up to {max}",
+            "any_targets": "any number",
+            "too_many_targets": "You target {count}, but this is only meant for {max}. All of them will be attacked.",
+            "suggested": "What the text of this attack asks for",
+            "avoid": "Avoid the attack entirely ({cost} footing)",
+            "avoided": "{defender} spends {cost} footing to avoid the attack of {attacker} entirely.",
+            "rules": {
+                "hasty": "Hasty",
+                "focused": "Focused",
+                "undefended_focused": "Focused if the target spends no footing",
+                "double_footing": "Footing spent to dodge counts double",
+                "ignore_protection": "Ignores protection",
+                "no_defense": "Cannot be dodged or blocked",
+                "no_dodge": "Cannot be dodged, only blocked",
+                "no_block": "Cannot be blocked, only dodged",
+                "heavy_damage": "Can deal heavy damage",
+                "avoidable": "The target may spend {value} footing to avoid it entirely",
+                "repeat": "Attacks {value} times"
+            }
         },
         "import": {
             "explain": "Click on words to mark them as the the starts of different sections on",
