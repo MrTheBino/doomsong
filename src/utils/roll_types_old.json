@@ -177,6 +177,10 @@
                 "text": "The target loses -1 toughness. Additionally, the target loses -2 footing. If they are prone, they instead lose an additional -2 toughness.",
                 "target_penalties": [
                     {
+                        "label": "Lose -1 toughness",
+                        "toughness": -1
+                    },
+                    {
                         "label": "Lose -2 footing",
                         "footing": -2
                     },
@@ -191,8 +195,8 @@
                 "text": "The target loses -1 toughness. Additionally, the target loses an additional -1 toughness, then a piece of armour they are wearing gains the ill-fitting property.",
                 "target_penalties": [
                     {
-                        "label": "Lose -1 tougness",
-                        "toughness": -1
+                        "label": "Lose -2 toughness",
+                        "toughness": -2
                     },
                     {
                         "label": "A piece of armor gains the ill-fitting property",
@@ -274,7 +278,7 @@
                 ]
             },
             "6 over": {
-                "label": "Staggered",
+                "label": "Shattered",
                 "text": "The target loses -1 toughness. Additionally, target falls prone and loses all footing. A piece of armour they are wearing is destroyed and then they suffer bludgeoning damage (again)",
                 "target_penalties": [
                     {
@@ -548,7 +552,8 @@
                 "penalties": [
                     {
                         "label": "Lower footing by -1, (to a minimum of 1)",
-                        "footing": -1
+                        "footing": -1,
+                        "min_footing": 1
                     },
                     {
                         "label": "Lose -1 toughness",
@@ -562,7 +567,8 @@
                 "penalties": [
                     {
                         "label": "Lower footing by -1, (to a minimum of 1)",
-                        "footing": -1
+                        "footing": -1,
+                        "min_footing": 1
                     }
                 ],
                 "target_penalties": [
@@ -609,6 +615,10 @@
                         "injury": {
                             "name": "Missing Eye (perm)"
                         }
+                    },
+                    {
+                        "label": "Resist [death]",
+                        "resist_death": true
                     }
                 ]
             },
@@ -635,7 +645,7 @@
                 "target_penalties": [
                     {
                         "label": "Lose -2 toughness",
-                        "toughness": 2
+                        "toughness": -2
                     },
                     {
                         "label": "Target drops any item they are holding"

@@ -177,6 +177,10 @@
         "text": "DS.rolls.attack_b.results.1 over.text",
         "target_penalties": [
           {
+            "label": "Lose -1 toughness",
+            "toughness": -1
+          },
+          {
             "label": "Lose -2 footing",
             "footing": -2
           },
@@ -191,8 +195,8 @@
         "text": "DS.rolls.attack_b.results.2 over.text",
         "target_penalties": [
           {
-            "label": "Lose -1 tougness",
-            "toughness": -1
+            "label": "Lose -2 toughness",
+            "toughness": -2
           },
           {
             "label": "A piece of armor gains the ill-fitting property",
@@ -548,7 +552,8 @@
         "penalties": [
           {
             "label": "DS.rolls.attack_p.results.under.penalties.0.label",
-            "footing": -1
+            "footing": -1,
+            "min_footing": 1
           },
           {
             "label": "DS.rolls.attack_p.results.under.penalties.1.label",
@@ -562,7 +567,8 @@
         "penalties": [
           {
             "label": "DS.rolls.attack_p.results.equal.penalties.0.label",
-            "footing": -1
+            "footing": -1,
+            "min_footing": 1
           }
         ],
         "target_penalties": [
@@ -609,6 +615,10 @@
             "injury": {
               "name": "Missing Eye (perm)"
             }
+          },
+          {
+            "label": "Resist [death]",
+            "resist_death": true
           }
         ]
       },
@@ -635,7 +645,7 @@
         "target_penalties": [
           {
             "label": "Lose -2 toughness",
-            "toughness": 2
+            "toughness": -2
           },
           {
             "label": "Target drops any item they are holding"
