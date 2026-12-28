@@ -63,10 +63,10 @@ Hooks.on('diceSoNiceRollStart', (messageId, context) => {
 
 // Create a cleanup hook
 Hooks.on("deleteChatMessage", (message) => {
-    if(message._svelte_component) {
+    if(message._svelte_components) {
         for(let [k, v] of Object.entries(message._svelte_wrappers)) {
             unmount(message._svelte_components[k]);
-            globalThis.$(v).remove();
+            v.remove();
         }
     }
 });
