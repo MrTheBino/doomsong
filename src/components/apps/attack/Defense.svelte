@@ -9,6 +9,7 @@
     import { stop } from "../../../utils/handlers";
     import Portrait from "../../fields/Portrait.svelte";
     import { loc } from "../../../utils/loc";
+    import { defensesAgainst } from "../../../utils/defense_text";
 
     /** @import { AttackFlowApp } from "../../../apps/dodge_prompt.svelte" */
 
@@ -40,6 +41,17 @@
             (!app.flow.attack.dodge_needs_shield || defender.system.shield),
     );
 
+    // Abilities of the defender that help against this attack. Only the defender may look at them, and decide if they apply
+    let defenses = $derived(defensesAgainst(defender, app.flow.attack));
+    let overrides = $state({});
+    let active_defenses = $derived(
+        defenses.filter((d, i) => overrides[i] ?? d.active),
+    );
+    let double_footing = $derived(
+        app.flow.attack.double_footing ||
+            active_defenses.some((d) => d.id == "double_dodge"),
+    );
+
     // What the defender should know about this attack
     let notes = $derived.by(() => {
         let { double_footing, ignore_protection, no_dodge, no_block, undefended_formula } = app.flow.attack;
@@ -59,7 +71,7 @@
             app.flow.attack.ignore_protection,
         ); // Baseline from toughness and protection
         total +=
-            (app.flow.attack.double_footing ? 2 : 1) * footing_spent; // Dodge footing. Double if double footing
+            (double_footing ? 2 : 1) * footing_spent; // Dodge footing. Double if double footing
         total += app.flow.attack.difficulty_adjust ?? 0; // Circumstances, as judged by the attacker
         if (shield && app.flow.blocking && footing_spent > 0) total += 1;
         total += app.flow.bonus_dodge; // Any other bonuses
@@ -72,6 +84,7 @@
         if (undefended_formula && footing_spent == 0) formula = undefended_formula;
         let new_footing = defender.system.footing.value - footing_spent;
         app.flow.footing_spent = footing_spent;
+        app.flow.defenses = $state.snapshot(active_defenses);
         // Do the roll!
         let result = await rollCheck({
             roll_type: app.flow.attack.type,
@@ -149,6 +162,20 @@
                 <p>{loc("DS.attack.footing_explain")}</p>
             </div>
         </div>
+
+        {#if defender.isOwner}
+            {#each defenses as defense, i}
+                <label class="defense">
+                    <input
+                        type="checkbox"
+                        name="defense_{defense.id}"
+                        checked={overrides[i] ?? defense.active}
+                        onchange={(e) => (overrides[i] = e.target.checked)}
+                    />
+                    <span><b>{defense.name}.</b> {defense.text}</span>
+                </label>
+            {/each}
+        {/if}
 
         {#each notes as note}
             <p class="note">
@@ -240,6 +267,13 @@
     .avoid {
         width: 100%;
         margin-bottom: 5px;
+    }
+
+    .defense {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 0px;
     }
 
     .blocking {

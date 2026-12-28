@@ -5,6 +5,7 @@ import { onlineOwners } from "../utils/ownership";
 import { sendSocket } from "../utils/socket.svelte";
 
 /** @import {WeaponSummary} from "../utils/gear_rules" */
+/** @import {DefenseRule} from "../utils/defense_text" */
 
 export class AttackFlowApp extends SvelteApplicationMixin(foundry.applications.api.ApplicationV2) {
     /** @type {AttackFlow} */
@@ -102,6 +103,7 @@ export const FLOW_STEPS = {
  * @property {boolean} [double_footing] If true, then footing spent to dodge this attack is doubled
  * @property {boolean} [ignore_protection] If true, the protection of the target does not count
  * @property {boolean} [no_dodge] If true, footing can only be spent to block with a shield
+ * @property {boolean} [area] If true, this can be made against several targets at once
  * @property {boolean} [no_block] If true, shields are of no use
  * @property {string} [undefended_formula] Replaces the formula if the target spends no footing
  * @property {number} [dodge_cost] If provided, then spending this much footing allows you to completely ignore the attack. Usually for "guaranteed" attacks. Still prompts a defense
@@ -117,6 +119,7 @@ export const FLOW_STEPS = {
  * @property {FlowStep} step What stage in the flow we are
  * @property {number} footing_spent Footing spent in defense. Effectively increases to-hit. Can also be used to satisfy "do"
  * @property {boolean} blocking Whether the defender uses their shield, if they have one and spend any footing
+ * @property {DefenseRule[]} [defenses] Populated after defense submitted. Abilities of the defender that change the outcome
  * @property {number} bonus_dodge Augments footing spent, but does not cost footing
  * @property {number} final_target Populated after defense submitted. The difficulty of the check. Also housed in message
  * @property {string} [message_id] The id of the message corresponding to this flow's actual roll. Contains roll information and controls flipping

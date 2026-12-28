@@ -112,6 +112,11 @@
                 "repeat": "Attacks {value} times"
             }
         },
+        "defense": {
+            "lose_toughness": "Lose {value} toughness",
+            "lose_footing": "Lose {value} footing",
+            "dead": "Killed"
+        },
         "import": {
             "explain": "Click on words to mark them as the the starts of different sections on",
             "import": "IMPORT"

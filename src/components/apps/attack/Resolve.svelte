@@ -7,6 +7,7 @@
     import Consequence from "../../combat/Consequence.svelte";
     import Portrait from "../../fields/Portrait.svelte";
     import { loc } from "../../../utils/loc";
+    import { applyDefenses } from "../../../utils/defense_text";
 
     /** @import { AttackFlow } from "../../../apps/dodge_prompt.svelte" */
 
@@ -24,11 +25,24 @@
     let attacker_consequences = $derived(
         relevantConsequences(entry?.penalties, flow.attack.weapon),
     );
+
+    // Describe what a creature loses instead of the usual
+    function lossLabel(loss) {
+        if (loss.dead) return loc("DS.defense.dead");
+        let key = loss.footing ? "footing" : "toughness";
+        return game.i18n.format(`DS.defense.lose_${key}`, { value: loss[key] });
+    }
+
+    let outcome = $derived(
+        applyDefenses(
+            flow.defenses ?? [],
+            key,
+            relevantConsequences(entry?.target_penalties, flow.attack.weapon),
+            lossLabel,
+        ),
+    );
     let defender_consequences = $derived.by(() => {
-        let list = relevantConsequences(
-            entry?.target_penalties,
-            flow.attack.weapon,
-        );
+        let list = [...outcome.consequences];
         // Decayed armor does not survive being hit
         let decayed = defender.system.worn_armor[0]?.system.properties.has("decayed");
         let damaged = flow.attack.type.startsWith("attack") && list.length;
@@ -56,6 +70,13 @@
             <span class="bold"> {entry?.label}. </span>
             {entry?.text}
         </p>
+        {#each outcome.notes as note}
+            <p class="col-12 defense">
+                <i class="fas fa-shield-halved"></i>
+                <span class="bold">{note.name}.</span>
+                {note.text}
+            </p>
+        {/each}
     </div>
     <div class="row">
         <div class="col participant">
@@ -87,6 +108,10 @@
             font-weight: bold;
         }
         text-align: center;
+    }
+
+    p.defense {
+        padding-top: 0;
     }
 
     .participant {

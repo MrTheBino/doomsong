@@ -199,6 +199,7 @@
                 weapon,
                 double_footing: !!activeRule("double_footing"),
                 ignore_protection,
+                area: max_targets > 1,
                 no_dodge: no_defense || !!activeRule("no_dodge"),
                 no_block: no_defense || !!activeRule("no_block"),
                 undefended_formula: activeRule("undefended_focused")
