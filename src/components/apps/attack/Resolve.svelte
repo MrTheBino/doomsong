@@ -8,6 +8,8 @@
     import Portrait from "../../fields/Portrait.svelte";
     import { loc } from "../../../utils/loc";
     import { applyDefenses } from "../../../utils/defense_text";
+    import { applyEffects } from "../../../utils/effect_text";
+    import { withLabels } from "../../../utils/consequence_labels";
 
     /** @import { AttackFlow } from "../../../apps/dodge_prompt.svelte" */
 
@@ -29,10 +31,6 @@
         let table = resultTables()[flow.attack.type] ?? FALLBACK_RESULT_TABLE;
         return table.resultForMessage(message);
     });
-    let attacker_consequences = $derived(
-        relevantConsequences(entry?.penalties, flow.attack.weapon),
-    );
-
     let outcome = $derived(
         applyDefenses(
             flow.defenses ?? [],
@@ -40,11 +38,48 @@
             relevantConsequences(entry?.target_penalties, flow.attack.weapon),
         ),
     );
+    let is_attack = $derived(flow.attack.type.startsWith("attack"));
+
+    // Other parts of the damage tables, that some creatures always inflict
+    function findEntry(label) {
+        for (let table of Object.values(resultTables())) {
+            if (!table.raw_table.id.startsWith("attack")) continue;
+            for (let key of Object.keys(table.results)) {
+                let entry = table.resultEntry(key)[1];
+                if (entry.label == label) return entry.target_penalties;
+            }
+        }
+        return [];
+    }
+
+    // Whatever else the attack does, such as poison
+    let effects = $derived(
+        applyEffects(
+            key ? (flow.attack.effects ?? []) : [],
+            {
+                key,
+                is_attack,
+                blocked:
+                    is_attack &&
+                    !flow.attack.no_block &&
+                    flow.blocking &&
+                    flow.footing_spent > 0 &&
+                    !!defender.system.shield,
+            },
+            outcome.consequences,
+            findEntry,
+        ),
+    );
+    let attacker_consequences = $derived([
+        ...relevantConsequences(entry?.penalties, flow.attack.weapon),
+        ...withLabels(effects.attacker),
+        ...withLabels(outcome.notes.flatMap((n) => n.attacker ?? [])),
+    ]);
     let defender_consequences = $derived.by(() => {
-        let list = [...outcome.consequences];
+        let list = withLabels(effects.target);
         // Decayed armor does not survive being hit
         let decayed = defender.system.worn_armor[0]?.system.properties.has("decayed");
-        let damaged = flow.attack.type.startsWith("attack") && list.length;
+        let damaged = is_attack && outcome.consequences.length;
         if (decayed && damaged) {
             list.push({
                 label: loc("DS.consequence.decayed"),
@@ -73,6 +108,13 @@
             <p class="col-12 defense">
                 <i class="fas fa-shield-halved"></i>
                 <span class="bold">{note.name}.</span>
+                {note.text}
+            </p>
+        {/each}
+        {#each effects.notes as note}
+            <p class="col-12 effect">
+                <i class="fas fa-burst"></i>
+                {#if note.name}<span class="bold">{note.name}.</span>{/if}
                 {note.text}
             </p>
         {/each}
@@ -109,7 +151,8 @@
         text-align: center;
     }
 
-    p.defense {
+    p.defense,
+    p.effect {
         padding-top: 0;
     }
 

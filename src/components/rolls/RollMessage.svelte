@@ -17,6 +17,8 @@
     import Coin from "./Coin.svelte";
     import SpinningCoin from "./SpinningCoin.svelte";
     import { loc } from "../../utils/loc";
+    import { worsen } from "../../utils/effect_text";
+    import { withLabels } from "../../utils/consequence_labels";
     import { applyDefenses, defensesAgainst } from "../../utils/defense_text";
     /** @import { RollMessageData, ResultEntry } from "../../utils/roll.svelte" */
 
@@ -69,7 +71,7 @@
                   type: roll_data.roll_type,
                   weapon: null,
                   area: true, // Whatever this is, it already found its victim
-              }).filter((d) => d.id != "double_dodge")
+              }).filter((d) => !["double_dodge", "touch"].includes(d.id))
             : [],
     );
     let overrides = $state({});
@@ -84,6 +86,12 @@
         ).consequences,
     );
 
+    // What a poison or the like does to whoever failed to resist it
+    let failure = $derived.by(() => {
+        if (final_result_key == "skull") return withLabels(roll_data.on_fail?.map(worsen));
+        return final_result_key == "under" ? withLabels(roll_data.on_fail) : [];
+    });
+
     // Who gets which consequences. Attack flows have their own window for this
     let consequences = $derived.by(() => {
         if (roll_data.in_flow) return [];
@@ -93,10 +101,13 @@
                 // Nobody attacked if damage was merely suffered
                 roll_data.suffered
                     ? []
-                    : relevantConsequences(
-                          final_result.penalties,
-                          roll_data.weapon,
-                      ),
+                    : [
+                          ...relevantConsequences(
+                              final_result.penalties,
+                              roll_data.weapon,
+                          ),
+                          ...failure,
+                      ],
             ],
             [
                 target?.actor ?? target,

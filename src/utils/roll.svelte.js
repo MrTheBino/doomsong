@@ -18,6 +18,7 @@ import { loc } from "./loc";
  * @property {boolean} [larger] Whether the attacker is larger than the target, and can thus do heavy damage with any strike
  * @property {number} [crest_bonus] By how many additional steps a crest improves an attack that hits
  * @property {boolean} [suffered] If true, there is no attacker. See sufferDamage
+ * @property {Consequence[]} [on_fail] What happens to whoever rolls if they fail, in addition to what the table says
  */
 
 /**
@@ -41,7 +42,7 @@ export function formulaFor(roll_type, bonus) {
  * }>}
  */
 export async function rollCheck(check_details) {
-    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false, weapon = null, larger = false, crest_bonus = 0, suffered = false } = check_details;
+    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false, weapon = null, larger = false, crest_bonus = 0, suffered = false, on_fail = [] } = check_details;
     let roll = await new Roll(formula).roll();
 
     // Send to chat immediately. 
@@ -59,6 +60,7 @@ export async function rollCheck(check_details) {
         larger,
         crest_bonus,
         suffered,
+        on_fail,
         roll_suspense: suspense(roll)
     };
     let message = await ChatMessage.create({
@@ -421,7 +423,10 @@ export class ResultTable {
  * @property {number} [toughness_max] Delta of max toughness to apply
  * @property {boolean} [resist_death] Whether the target should resist death
  * @property {string} [check] The id of a check the target must make
+ * @property {number} [difficulty] The difficulty of that check
+ * @property {Consequence[]} [on_fail] What happens if that check fails
  * @property {boolean} [dead] The target dies
+ * @property {boolean} [steal] The attacker takes something, which is picked when applying
  * @property {string[]} [condition_choice] Keys of DOOMSONG.condition_icons, of which one is gained
  * @property {string} [remove_condition] Name of a condition to remove
  * @property {number} [action_dice] Delta of action dice, until the end of combat
@@ -434,11 +439,11 @@ export class ResultTable {
  * @property {"destroy"} [blocked_with] Do this to an item that may have been used to block, which is picked when applying
  * @property {string} [only] Only applies if made with a weapon that has this property
  * @property {"start" | "heal"} [mend] Put an injury on the mend, or heal it outright. The injury is picked when applying
- * @property {boolean} [weapon_fate] Lose or break the weapon that was used
+ * @property {boolean | "break"} [weapon_fate] Lose or break the weapon that was used. Can be limited to breaking it
  * @property {boolean} [drop_held] Drop something that is held, which is picked when applying
  * @property {string} [ammo] Roll for how many arrows remain
  * @property {string} [announce] Tell everyone something, with the text at DS.consequence
- * @property {("bystander" | "smaller_foe" | "behind")} [victim] Happens to someone else, who is picked when applying. See consequence_choices.js
+ * @property {("bystander" | "smaller_foe" | "behind" | "adjacent")} [victim] Happens to someone else, who is picked when applying. See consequence_choices.js
  * @property {string} [suffer] Id of the attack table to suffer damage from, or "same" as the attack that caused this
  * @property {string} [tally] Something to count until dawn. See DoomsongActor.tally
  * @property {({
@@ -449,9 +454,15 @@ export class ResultTable {
  *  name: string,
  *  icon?: string,
  *  rounds?: string,
- *  fatal?: boolean
+ *  fatal?: boolean,
+ *  incurable?: boolean,
+ *  lasts?: {formula: string, unit: "days" | "hours"},
+ *  drain?: number,
+ *  escape?: number
  * })} [condition] The name of an condition to add. If icon is not provided, then just use a generic sprite.
- *  If rounds are given, roll for how many it lasts. If it is fatal, the actor dies in the end
+ *  If rounds are given, roll for how many it lasts. If it is fatal, the actor dies in the end,
+ *  unless they regain toughness and it is not incurable. Days and hours are rolled for as well, but not counted down.
+ *  Drain is the toughness lost each round, and escape the difficulty to struggle free
  */
 
 /**
@@ -508,6 +519,7 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
  * @property {boolean} [larger] Whether the attacker is larger than the target
  * @property {number} [crest_bonus] By how many additional steps a crest improves a hit
  * @property {boolean} [suffered] Whether damage was suffered without an attacker
+ * @property {Consequence[]} [on_fail] What happens to whoever rolled if they fail
  * @property {string} [roll_suspense] ID of the roll suspense. Might be null
  * @property {string} [coin_suspense] ID of the coin suspense. Might be null
  */

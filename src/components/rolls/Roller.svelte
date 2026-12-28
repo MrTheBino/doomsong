@@ -7,6 +7,7 @@
         resultTables,
         rollCheck,
     } from "../../utils/roll.svelte";
+    import { readAbilityEffects } from "../../utils/effect_text";
     import { initiateAttack } from "../../apps/dodge_prompt.svelte";
     import Incrementer from "../fields/Incrementer.svelte";
     import { loc } from "../../utils/loc";
@@ -83,6 +84,13 @@
                   .filter((t) => t.actor?.system.toughness)
             : [],
     );
+    // What else happens to them. Applied after the roll
+    let effects = $derived([
+        ...(attack_text?.effects ?? []).filter((e) => !e.impairs == is_attack),
+        ...readAbilityEffects(app.actor).filter(
+            (e) => is_attack || e.on.includes("success"),
+        ),
+    ]);
     let max_targets = $derived(attack_text?.max_targets ?? 1);
 
     // Who we are working on, for checks like [heal]
@@ -109,7 +117,8 @@
         fixed_difficulty ??
             (result_table.isOpposed
                 ? currentAttackDifficulty(roll_type, ignore_protection)
-                : result_table.defaultDifficulty),
+                : ((roll_type == "struggle" ? app.actor.escapeDifficulty : null) ??
+                  result_table.defaultDifficulty)),
     );
     let difficulty = $derived(
         adjustments.reduce(
@@ -225,6 +234,7 @@
                 double_footing: !!activeRule("double_footing"),
                 ignore_protection,
                 area: max_targets > 1,
+                effects: $state.snapshot(effects),
                 no_dodge: no_defense || !!activeRule("no_dodge"),
                 no_block: no_defense || !!activeRule("no_block"),
                 undefended_formula: activeRule("undefended_focused")
@@ -255,6 +265,11 @@
                     token: app.actor.token,
                 }),
                 target: patient?.uuid,
+                // Only if it is still the check that was asked for
+                on_fail:
+                    roll_type == app.options.roll?.roll_type
+                        ? (app.options.roll.on_fail ?? [])
+                        : [],
                 weapon,
                 larger: larger || heavy_damage,
             }).then((result) => {

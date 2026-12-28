@@ -38,13 +38,17 @@
             return asChoices(heldItems(actor));
         } else if (consequence.weapon_fate) {
             return fumbledWeapons(actor, context).flatMap((item) =>
-                ["lose", "break"].map((fate) => ({
+                (consequence.weapon_fate == "break" ? ["break"] : ["lose", "break"]).map((fate) => ({
                     value: `${fate}:${item.id}`,
                     label: game.i18n.format(`DS.consequence.${fate}_weapon`, {
                         item: item.name,
                     }),
                 })),
             );
+        } else if (consequence.steal) {
+            return Array.from(actor.items.svelte.values())
+                .filter((i) => ["gear", "weapon", "armor"].includes(i.type) && i.system.quantity > 0)
+                .map((i) => ({ value: i.id, label: i.name }));
         } else if (consequence.victim) {
             return findVictims(consequence.victim, context).map((t) => ({
                 value: t.uuid,
@@ -70,7 +74,9 @@
             ? "DS.consequence.no_injury"
             : consequence.victim
               ? "DS.consequence.no_victim"
-              : "DS.consequence.no_item",
+              : consequence.steal
+                ? "DS.consequence.nothing_to_steal"
+                : "DS.consequence.no_item",
     );
 
     async function apply(choice = null) {

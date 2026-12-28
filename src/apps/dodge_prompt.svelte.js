@@ -6,6 +6,7 @@ import { sendSocket } from "../utils/socket.svelte";
 
 /** @import {WeaponSummary} from "../utils/gear_rules" */
 /** @import {DefenseRule} from "../utils/defense_text" */
+/** @import {AttackEffect} from "../utils/effect_text" */
 
 export class AttackFlowApp extends SvelteApplicationMixin(foundry.applications.api.ApplicationV2) {
     /** @type {AttackFlow} */
@@ -108,6 +109,7 @@ export const FLOW_STEPS = {
  * @property {string} [undefended_formula] Replaces the formula if the target spends no footing
  * @property {number} [dodge_cost] If provided, then spending this much footing allows you to completely ignore the attack. Usually for "guaranteed" attacks. Still prompts a defense
  * @property {boolean} [dodge_needs_shield] If true, dodge_cost is only an option with a shield
+ * @property {AttackEffect[]} [effects] What else happens, depending on the result
  * @property {string} [effect] If provided, a flat amount of toughness loss or status to apply. Often paired with dodge_cost.
  */
 

@@ -3,6 +3,8 @@
  * "bites in a slashing [attack, +10]. Any footing spent to dodge this attack is doubled."
  */
 
+/** @import {AttackEffect} from "./effect_text" */
+
 /** A special rule of an attack. Labels are at DS.attack.rules.<id>
  * @typedef {object} AttackRule
  * @property {("hasty" | "focused" | "double_footing" | "ignore_protection" | "no_defense" | "no_dodge" | "no_block" | "heavy_damage" | "undefended_focused" | "avoidable" | "repeat")} id
@@ -15,6 +17,7 @@
  * @typedef {object} AttackText
  * @property {AttackRule[]} rules
  * @property {number} max_targets How many foes this can be made against. Can be infinite
+ * @property {AttackEffect[]} [effects] What else it does. See effect_text.js
  */
 
 const NUMBERS = { two: 2, three: 3, four: 4 };

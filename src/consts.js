@@ -36,7 +36,8 @@ export const DOOMSONG = {
         attack: "UPDATE_ATTACK_FLOW",
         suspense: "SUSPENSE",
         doom: "DOOM",
-        tally: "TALLY"
+        tally: "TALLY",
+        move_gear: "MOVE_GEAR"
     },
 
     // Keys for combat status flags

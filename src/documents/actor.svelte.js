@@ -8,6 +8,7 @@ import { loc } from "../utils/loc";
 import { partySize } from "../utils/ownership";
 import { sufferDamage } from "../utils/roll.svelte";
 import { countedAmmunition } from "../utils/gear_rules";
+import { moveGear } from "../utils/theft";
 import EditTraitApp from "../components/apps/EditTraitApp.svelte";
 
 /**
@@ -84,7 +85,7 @@ export class DoomsongActor extends Actor {
     _onUpdate(changed, options, userId) {
         super._onUpdate(changed, options, userId);
         if (!options.toughness_regained || game.user.id != userId) return;
-        let ids = this.effects.filter(e => e.flags[game.system.id]?.rounds?.fatal).map(e => e.id);
+        let ids = this.effects.filter(e => e.flags[game.system.id]?.rounds?.fatal && !e.flags[game.system.id].rounds.incurable).map(e => e.id);
         if (ids.length) this.deleteEmbeddedDocuments("ActiveEffect", ids);
     }
 
@@ -231,7 +232,7 @@ export class DoomsongActor extends Actor {
         }
         if (consequence.check) {
             handled = true;
-            RollerApp.prompt(this, { roll: { roll_type: consequence.check } });
+            RollerApp.prompt(this, { roll: { roll_type: consequence.check, difficulty: consequence.difficulty, on_fail: consequence.on_fail } });
         }
         if (consequence.dead) {
             handled = true;
@@ -261,6 +262,12 @@ export class DoomsongActor extends Actor {
         if (consequence.ammo) {
             handled = true;
             await this._runLow(consequence.ammo);
+        }
+        if (consequence.steal && choice) {
+            let item = this.items.get(choice);
+            if (!item || !context.attacker) return false;
+            await moveGear(item, context.attacker, "stolen");
+            return true;
         }
         if (consequence.weapon_fate && choice) {
             let [fate, id] = choice.split(":");
@@ -403,30 +410,45 @@ export class DoomsongActor extends Actor {
         });
     }
 
-    // The name of a condition, without the rounds that are left
+    // The name of a condition, without how long it lasts
     _conditionName(effect) {
-        return effect.flags[game.system.id]?.rounds?.name ?? effect.name;
+        let { rounds, lasts } = effect.flags[game.system.id] ?? {};
+        return rounds?.name ?? lasts?.name ?? effect.name;
+    }
+
+    // How hard it is to struggle free of whatever holds us, if anyone said so
+    get escapeDifficulty() {
+        return this.effects.map(e => e.flags[game.system.id]?.escape).find(d => d) ?? null;
     }
 
     /**
      * Add a condition, unless we already have it
      * @param {string} name
      * @param {string} [icon]
-     * @param {{rounds?: string, fatal?: boolean}} [duration] How many rounds it lasts, and if we die afterwards
+     * @param {Consequence["condition"]} [details] How long it lasts, and what it does until then
      */
-    async _gainCondition(name, icon, { rounds, fatal = false } = {}) {
+    async _gainCondition(name, icon, { rounds, fatal = false, incurable = false, lasts, drain, escape } = {}) {
         if (this.effects.some(e => this._conditionName(e) == name)) {
             ui.notifications.info("DS.consequence.has_condition", { format: { name: this.name, condition: name } });
             return;
         }
         let flags = { type: "condition" };
-        if (rounds) {
-            let roll = await new Roll(rounds).roll();
-            await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }), flavor: name });
-            flags.rounds = { name, left: roll.total, fatal };
+        let label = name;
+        if (drain) flags.drain = drain;
+        if (escape) flags.escape = escape;
+        if (rounds || lasts) {
+            let roll = await new Roll(rounds ?? lasts.formula).roll();
+            if (roll.dice.length) await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }), flavor: name });
+            if (rounds) {
+                flags.rounds = { name, left: roll.total, fatal, incurable };
+                label = this._withRounds(name, roll.total);
+            } else {
+                flags.lasts = { name };
+                label = `${name} (${game.i18n.format(`DS.consequence.label.${roll.total == 1 ? "last_" : ""}${lasts.unit}`, { value: roll.total })})`;
+            }
         }
         await this.createEmbeddedDocuments("ActiveEffect", [{
-            name: rounds ? this._withRounds(name, flags.rounds.left) : name,
+            name: label,
             img: icon ?? "icons/svg/daze.svg",
             statuses: ["paralyzed"],
             flags: { [game.system.id]: flags }
@@ -440,6 +462,11 @@ export class DoomsongActor extends Actor {
     // At the end of a round, effects that last for some rounds have one less to go
     async endRound() {
         for (let effect of [...this.effects]) {
+            let drain = effect.flags[game.system.id]?.drain;
+            if (drain) {
+                await this.update({ "system.toughness.value": Math.max(0, this.system.toughness.value - drain) });
+                await this._announce("drained", { value: drain, condition: this._conditionName(effect) });
+            }
             let rounds = effect.flags[game.system.id]?.rounds;
             if (!rounds) continue;
             if (rounds.left > 1) {

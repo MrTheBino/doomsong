@@ -32,7 +32,7 @@ function isBehind(a, b, c) {
 
 /**
  * Who else could be affected by an attack. If the positions of tokens are of no help, whoever the user targets
- * @param {("bystander" | "smaller_foe" | "behind")} kind Anyone near the fight, a foe next to the target with less maximum toughness, or one directly behind it
+ * @param {("bystander" | "smaller_foe" | "behind" | "adjacent")} kind Anyone near the fight, anyone next to the target, a foe next to the target with less maximum toughness, or one directly behind it
  * @param {ConsequenceContext} context
  * @returns {TokenDocument[]}
  */
@@ -45,6 +45,8 @@ export function findVictims(kind, context) {
     let found;
     if (kind == "bystander") {
         found = [...new Set([...(near(target) || []), ...(near(attacker) || [])])];
+    } else if (kind == "adjacent") {
+        found = near(target) || [];
     } else {
         found = (near(target) || []).filter(t => t.disposition == target.disposition);
         if (kind == "smaller_foe") found = found.filter(t => t.actor.system.toughness.max < target.actor.system.toughness.max);

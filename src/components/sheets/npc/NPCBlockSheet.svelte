@@ -6,11 +6,22 @@
     import Componentizer from "../../layout/spliterator/Componentizer.svelte";
     import { roll_spliterator } from "../../layout/spliterator/spliterator";
     import { stop } from "../../../utils/handlers";
+    import { loc } from "../../../utils/loc";
+    import { moveGear } from "../../../utils/theft";
     let { app, context } = $props();
     let actor = $derived(context.actor);
     let edit = $derived(app.isEditable);
     let spliterators = $derived(actor.isOwner ? [roll_spliterator(actor)] : []);
     let has_portrait = $derived(actor.img && actor.img !== actor.constructor.getDefaultArtwork(actor._source).img);
+
+    // Whatever it carries, most likely because it stole it
+    let gear = $derived(
+        Array.from(actor.items.svelte.values()).filter((i) => i.type != "ability"),
+    );
+    function ownerOf(item) {
+        let uuid = item.flags.doomsong?.stolen_from;
+        return uuid ? fromUuidSync(uuid) : null;
+    }
 
     // Show the portrait in full size
     function showPortrait(e) {
@@ -58,6 +69,28 @@
             </p>
         {/each}
     </div>
+    {#if gear.length}
+        <div class="gear">
+            <span class="name">{loc("DS.gear.carries")}:</span>
+            {#each gear as item (item.id)}
+                <span class="item">
+                    <button type="button" onclick={(e) => (stop(e), item.sheet.render({ force: true }))}>
+                        {item.name}{item.system.quantity > 1 ? ` (${item.system.quantity})` : ""}
+                    </button>
+                    {#if edit && ownerOf(item)}
+                        <button
+                            type="button"
+                            aria-label={game.i18n.format("DS.gear.give_back", { name: ownerOf(item).name })}
+                            data-tooltip={game.i18n.format("DS.gear.give_back", { name: ownerOf(item).name })}
+                            onclick={(e) => (stop(e), moveGear(item, ownerOf(item), "returned"))}
+                        >
+                            <i class="fas fa-rotate-left"></i>
+                        </button>
+                    {/if}
+                </span>
+            {/each}
+        </div>
+    {/if}
     <Moves style="width: 100%" {actor} moves={actor.system.moves} />
     <div class="bio">
         <h2>Wants</h2>
@@ -121,7 +154,21 @@
             }
         }
 
-        .abilities {
+        .gear {
+            width: 100%;
+            padding-bottom: 10px;
+
+            button {
+                display: inline;
+                width: unset;
+                height: unset;
+                min-height: unset;
+                padding: 0px 4px;
+            }
+        }
+
+        .abilities,
+        .gear {
             .name {
                 font-weight: bolder;
             }

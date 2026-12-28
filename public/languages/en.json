@@ -121,10 +121,9 @@
             "endless": "Endless quiver",
             "no_ammunition": "No {item} left"
         },
-        "defense": {
-            "lose_toughness": "Lose {value} toughness",
-            "lose_footing": "Lose {value} footing",
-            "dead": "Killed"
+        "death": {
+            "title": "{name} dies",
+            "loot": "Stolen goods"
         },
         "import": {
             "explain": "Click on words to mark them as the the starts of different sections on",
@@ -1437,6 +1436,43 @@
             "broken": "{item}, wielded by {name}, breaks.",
             "arrows": "Arrows",
             "arrows_left": "{name} is running low on ammunition. Arrows remaining:",
+            "label": {
+                "lose_toughness": "Lose {value} toughness",
+                "gain_toughness": "Gain {value} toughness",
+                "all_toughness": "Lose all toughness",
+                "lose_footing": "Lose {value} footing",
+                "gain_footing": "Gain {value} footing",
+                "all_footing": "Lose all footing",
+                "lose_toughness_max": "Lose {value} max toughness",
+                "gain_toughness_max": "Gain {value} max toughness",
+                "all_toughness_max": "Lose all max toughness",
+                "dead": "Killed",
+                "check": "Resist {check}, difficulty {difficulty}",
+                "injury": "Gain the {name} injury",
+                "condition": "Gain: {name}",
+                "rounds": "{value} rounds",
+                "days": "{value} days",
+                "hours": "{value} hours",
+                "last_days": "1 day",
+                "last_hours": "1 hour",
+                "worse": "{value} (worse of two)",
+                "drain": "-{value} toughness each round",
+                "suffer": {
+                    "attack_b": "Suffer bludgeoning damage",
+                    "attack_s": "Suffer slashing damage",
+                    "attack_p": "Suffer piercing damage"
+                },
+                "steal": "Steal",
+                "drop_held": "Drop",
+                "worn_armor": "Destroy armor",
+                "blocked_with": "Destroy what it was blocked with",
+                "weapon_fate": "The weapon is destroyed",
+                "announce_opportunity": "Foes may take an opportunity action"
+            },
+            "stolen": "{thief} steals {item} from {name}.",
+            "returned": "{name} gets back {item}.",
+            "nothing_to_steal": "Nothing to steal",
+            "drained": "{name} loses -{value} toughness: {condition}.",
             "opportunity": "{name} creates an opportunity! A foe may spend 1 footing to immediately take an action from the current or any previous Act against them.",
             "rounds_left": "{count} rounds left",
             "last_round": "last round",
@@ -1527,6 +1563,8 @@
             "manual": "Protection was set by hand. Clear this to use that of worn armor"
         },
         "gear": {
+            "carries": "Carries",
+            "give_back": "Give back to {name}",
             "quantity": "Quantity",
             "quantity_tooltip": "For consumables. Up to 6 share the space of one"
         },

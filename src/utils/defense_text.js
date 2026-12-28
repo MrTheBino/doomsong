@@ -6,17 +6,21 @@
 /** @import {AttackMetadata} from "../apps/dodge_prompt.svelte" */
 /** @import {Consequence} from "./roll.svelte" */
 
+import { consequenceLabel } from "./consequence_labels";
+import { readResist, readVenom, tidy } from "./effect_text";
+
 /** Plain data, as it is sent to other clients along with the attack
  * @typedef {object} DefenseRule
- * @property {("ignore" | "instead" | "double_dodge" | "no_death" | "no_injury" | "note")} id
+ * @property {("ignore" | "instead" | "double_dodge" | "no_death" | "no_injury" | "touch" | "note")} id
  * @property {string} name The ability it is from
  * @property {string} text What the ability says
  * @property {boolean} active Whether it applies unless someone says otherwise. False if it depends on something we can't know
  * @property {string[]} [types] The attack types it is about. Defaults to all
- * @property {("light" | "non_heavy" | "unarmed")} [weapon] The kind of weapons it is about. Defaults to all, and to attacks without a weapon
+ * @property {("light" | "non_heavy" | "unarmed" | "metal")} [weapon] The kind of weapons it is about. Defaults to all, and to attacks without a weapon
  * @property {boolean} [single] Only about attacks on a single creature
  * @property {{toughness?: number, footing?: number, min?: number, dead?: boolean} | null} [loss] What happens to the creature
- * @property {("damage" | "death" | "skull" | "always")} [on] When to show a note
+ * @property {Consequence[]} [attacker] What happens to the attacker. Without labels
+ * @property {("damage" | "death" | "skull" | "hit" | "always")} [on] When to show a note
  */
 
 const TYPES = { bludgeoning: "attack_b", piercing: "attack_p", slashing: "attack_s" };
@@ -39,14 +43,18 @@ const SENTENCES = [
     [/\beach footing (?:that )?an? .* spends to dodge an \[attack\] increases the difficulty by 2/i, () => ({ id: "double_dodge" })],
     [new RegExp(`\\bwould resist \\[death\\], ${PRONOUN} instead loses? -?(\\d+) toughness`, "i"), (m) => ({ id: "no_death", loss: { toughness: -m[1] } })],
     [/\bdoes not have to resist \[death\] when\b/i, () => ({ id: "note", on: "death" })],
-    [/\bunarmed \[attack\] against\b.*\blose\b/i, () => ({ id: "note", on: "always", weapon: "unarmed" })],
+    [/\bunarmed \[attack\] against\b.*\blose\b/i, () => ({ id: "note", on: "always", weapon: "unarmed", attacker: [{ toughness: -1 }] })],
+    [/\btouched by a creature or metal weapon, the wielder loses D6 toughness/i, () => ({ id: "touch", on: "hit", weapon: "metal", attacker: [{ toughness: "-1d6" }] })],
+    [/^touching\b.*\brequires\b.*\bresist \[|^those who touch\b.*\bresist \[|\bcreatures that touch it must resist \[/i, (m, sentence, name) => ({ id: "touch", on: "hit", attacker: [readResist(tidy(sentence), name)] })],
+    [/\bwho touch it are exposed to this toxin\b/i, () => ({ id: "touch", on: "hit", attacker: [{ venom: true }] })],
     [/\battack\] against\b[^,]*\bcritically fails\b/i, () => ({ id: "note", on: "skull" })],
     [/^when\b[^,]*\bloses toughness due to an \[attack\], \w+ loses an extra toughness/i, () => ({ id: "note", on: "damage", loss: { toughness: -1 } })],
     [/^(?:if|when|whenever)\b(?! an? )(?![^,]*\b(?:target|foe|character)\b)[^,]*\b(?:(?:suffers?|takes?)\b[^,]*\bdamage\b|is damaged\b[^,]*)/i, (m, sentence) => ({
         id: "note",
         on: "damage",
         types: typesIn(m[0]).length ? typesIn(m[0]) : undefined,
-        loss: /, \w+ is (?:immediately )?killed\b/i.test(sentence) ? { dead: true } : undefined
+        loss: /, \w+ is (?:immediately )?killed\b/i.test(sentence) ? { dead: true } : undefined,
+        attacker: /\bthe weapon that dealt it is destroyed\b/i.test(sentence) ? [{ weapon_fate: "break" }] : undefined
     })]
 ];
 
@@ -73,7 +81,7 @@ export function readDefenseText(name, text, creature = "") {
         for (let [regex, make] of SENTENCES) {
             let match = sentence.match(regex);
             if (!match) continue;
-            let rule = { name, text: sentence, active: true, ...make(match, sentence) };
+            let rule = { name, text: sentence, active: true, ...make(match, sentence, name) };
             // "If a lythe's body is made of twigs, it ignores piercing [attacks]" is true for a "Lythe of Twigs"
             let condition = rule.id == "ignore" && sentence.slice(0, match.index).match(/\bif\b.*/i)?.[0];
             if (condition) {
@@ -96,10 +104,20 @@ export function readDefenseText(name, text, creature = "") {
 export function defensesAgainst(defender, attack) {
     if (defender.type != "npc") return [];
     let properties = attack.weapon?.properties;
+    let venom = null;
     return defender.system.abilities
         .flatMap(a => readDefenseText(a.name, a.system.sorted_ranks[0]?.text ?? "", defender.name))
         .filter(rule => {
             if (rule.single) return !attack.area; // Also protects from [impair]
+            if (rule.id == "touch") {
+                if (properties?.includes("ranged")) return false;
+                // Whether claws and the like count is up to the defender
+                let bare = attack.type == "impair" || !!properties?.includes("unarmed");
+                if (!bare && properties && rule.weapon != "metal") return false;
+                rule.active = bare;
+                rule.attacker = rule.attacker.map(c => c.venom ? (venom ??= readVenom(defender))?.resist : c).filter(c => c);
+                return true;
+            }
             if (!attack.type?.startsWith("attack")) return false;
             if (rule.types && !rule.types.includes(attack.type)) return false;
             // The claws of another creature are no weapons
@@ -107,13 +125,6 @@ export function defensesAgainst(defender, attack) {
             if (rule.weapon) return !!properties?.includes(rule.weapon);
             return true;
         });
-}
-
-// Describes what a creature loses instead of the usual
-function lossLabel(loss) {
-    if (loss.dead) return game.i18n.localize("DS.defense.dead");
-    let key = loss.footing ? "footing" : "toughness";
-    return game.i18n.format(`DS.defense.lose_${key}`, { value: loss[key] });
 }
 
 /**
@@ -124,11 +135,11 @@ function lossLabel(loss) {
  * @returns {{consequences: Consequence[], notes: DefenseRule[]}} What does happen, and the rules to remind everyone of
  */
 export function applyDefenses(rules, key, consequences) {
-    let notes = rules.filter(r => r.on == "always" || r.on == key);
+    let notes = rules.filter(r => r.on == "always" || r.on == key || (r.on == "hit" && !["skull", "under"].includes(key)));
     if (!consequences.length) return { consequences, notes };
 
     let find = (id) => rules.find(r => r.id == id);
-    let asConsequence = ({ min, ...loss }) => ({ ...loss, min_toughness: min, label: lossLabel(loss) });
+    let asConsequence = ({ min, ...loss }) => ({ ...loss, min_toughness: min, label: consequenceLabel(loss) });
 
     let ignore = find("ignore");
     if (ignore) return { consequences: [], notes: [ignore, ...notes] };

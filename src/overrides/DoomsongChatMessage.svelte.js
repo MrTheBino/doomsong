@@ -1,5 +1,6 @@
 import { mount, unmount } from 'svelte';
 import RollMessage from '../components/rolls/RollMessage.svelte';
+import DeathMessage from '../components/combat/DeathMessage.svelte';
 import ItemMessage from '../components/items/ItemMessage.svelte';
 
 const DOOMSONG_MESSAGE_IDS = new Set();
@@ -46,6 +47,8 @@ export class DoomsongChatMessage extends ChatMessage {
             return this.getRollHTML(mode);
         } else if (this.flags[game.system.id]?.["type"] == "item") {
             return this.getItemHTML(mode);
+        } else if (this.flags[game.system.id]?.["type"] == "death") {
+            return this.populateAsComponent(DeathMessage, mode);
         } else {
             return super.renderHTML();
         }
