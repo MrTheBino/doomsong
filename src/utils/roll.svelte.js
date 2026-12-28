@@ -77,7 +77,7 @@ export async function rollCheck(check_details) {
  * @property {string} id The id for this roll type
  * @property {string} label The human friendly string for this roll type
  * @property {string} [tooltip] A more in depth, lore-esque description of this roll
- * @property {number} [default_difficult] The default difficulty of this roll, before rolling. TODO: Make this a function? For Death e.x.
+ * @property {number} [default_difficulty] The default difficulty of this roll, before rolling. TODO: Make this a function? For Death e.x.
  * @property {string} [difficulty_modifiers] A string describing conditions in which you should use alternative difficulty. e.x. death
  * @property {({[key: ResultKey]: ResultEntry})} results A table of results
  */
@@ -327,7 +327,7 @@ export class ResultTable {
      * @returns {number} The DC
      */
     get defaultDifficulty() {
-        return this.raw_table.default_difficult ?? 5;
+        return this.raw_table.default_difficulty ?? 5;
     }
 }
 
@@ -407,8 +407,8 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
  * @returns {number}
  */
 export function currentAttackDifficulty() {
-    if (targetedTokens.length > 0) {
-        return targetedTokens()[0].actor.system.attack_difficulty ?? 5;
+    if (targetedTokens().length > 0) {
+        return targetedTokens()[0].actor?.system.attack_difficulty ?? 5;
     }
     return 0; // If you're attacking like, a wall or something? This shouldn't ever really happen.
 }
