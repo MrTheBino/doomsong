@@ -1,5 +1,6 @@
 <script>
     import TraitDisplay from "../../fields/TraitDisplay.svelte";
+    import Portrait from "../../fields/Portrait.svelte";
     import Shield from "../../combat/Shield.svelte";
     import Moves from "../../combat/Moves.svelte";
     import Componentizer from "../../layout/spliterator/Componentizer.svelte";
@@ -9,10 +10,24 @@
     let actor = $derived(context.actor);
     let edit = $derived(app.isEditable);
     let spliterators = $derived(actor.isOwner ? [roll_spliterator(actor)] : []);
+    let has_portrait = $derived(actor.img && actor.img !== actor.constructor.getDefaultArtwork(actor._source).img);
+
+    // Show the portrait in full size
+    function showPortrait(e) {
+        stop(e);
+        new foundry.applications.apps.ImagePopout({
+            src: actor.img,
+            uuid: actor.uuid,
+            window: { title: actor.name },
+        }).render({ force: true });
+    }
 </script>
 
 <div class="frame-body">
     <div class="header">
+        {#if has_portrait}
+            <Portrait doc={actor} path="img" height="130px" style="max-width: 110px; cursor: pointer" onclick={showPortrait} />
+        {/if}
         <div class="identity">
             <h1>{context.actor.name}</h1>
             <div class="traits">
@@ -80,10 +95,17 @@
             align-items: center;
 
             .identity {
-                flex-grow: 1;
+                flex: 1;
+                min-width: 0;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+
+                h1 {
+                    text-align: center;
+                    overflow-wrap: anywhere;
+                }
+
                 .traits {
                     display: flex;
                     flex-direction: row;
