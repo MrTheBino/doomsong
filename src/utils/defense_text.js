@@ -109,20 +109,26 @@ export function defensesAgainst(defender, attack) {
         });
 }
 
+// Describes what a creature loses instead of the usual
+function lossLabel(loss) {
+    if (loss.dead) return game.i18n.localize("DS.defense.dead");
+    let key = loss.footing ? "footing" : "toughness";
+    return game.i18n.format(`DS.defense.lose_${key}`, { value: loss[key] });
+}
+
 /**
  * Change what an attack does to its target
  * @param {DefenseRule[]} rules Those that apply
  * @param {string} key The result of the attack
  * @param {Consequence[]} consequences What would happen without them
- * @param {(loss: object) => string} label Describes a loss
  * @returns {{consequences: Consequence[], notes: DefenseRule[]}} What does happen, and the rules to remind everyone of
  */
-export function applyDefenses(rules, key, consequences, label) {
+export function applyDefenses(rules, key, consequences) {
     let notes = rules.filter(r => r.on == "always" || r.on == key);
     if (!consequences.length) return { consequences, notes };
 
     let find = (id) => rules.find(r => r.id == id);
-    let asConsequence = ({ min, ...loss }) => ({ ...loss, min_toughness: min, label: label(loss) });
+    let asConsequence = ({ min, ...loss }) => ({ ...loss, min_toughness: min, label: lossLabel(loss) });
 
     let ignore = find("ignore");
     if (ignore) return { consequences: [], notes: [ignore, ...notes] };

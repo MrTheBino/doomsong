@@ -33,19 +33,11 @@
         relevantConsequences(entry?.penalties, flow.attack.weapon),
     );
 
-    // Describe what a creature loses instead of the usual
-    function lossLabel(loss) {
-        if (loss.dead) return loc("DS.defense.dead");
-        let key = loss.footing ? "footing" : "toughness";
-        return game.i18n.format(`DS.defense.lose_${key}`, { value: loss[key] });
-    }
-
     let outcome = $derived(
         applyDefenses(
             flow.defenses ?? [],
             key,
             relevantConsequences(entry?.target_penalties, flow.attack.weapon),
-            lossLabel,
         ),
     );
     let defender_consequences = $derived.by(() => {

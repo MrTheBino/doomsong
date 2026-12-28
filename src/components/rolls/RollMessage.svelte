@@ -17,6 +17,7 @@
     import Coin from "./Coin.svelte";
     import SpinningCoin from "./SpinningCoin.svelte";
     import { loc } from "../../utils/loc";
+    import { applyDefenses, defensesAgainst } from "../../utils/defense_text";
     /** @import { RollMessageData, ResultEntry } from "../../utils/roll.svelte" */
 
     let { message } = $props();
@@ -60,6 +61,29 @@
     let target = $derived(
         roll_data.target ? fromUuidSync(roll_data.target) : null,
     );
+    // Creatures may shrug off damage. In attack flows this is decided when defending, but here nobody could
+    let victim = $derived(roll_data.suffered ? (target?.actor ?? target) : null);
+    let defenses = $derived(
+        victim?.isOwner
+            ? defensesAgainst(victim, {
+                  type: roll_data.roll_type,
+                  weapon: null,
+                  area: true, // Whatever this is, it already found its victim
+              }).filter((d) => d.id != "double_dodge")
+            : [],
+    );
+    let overrides = $state({});
+    let target_consequences = $derived(
+        applyDefenses(
+            defenses.filter((d, i) => overrides[i] ?? d.active),
+            final_result_key,
+            relevantConsequences(
+                final_result.target_penalties,
+                roll_data.weapon,
+            ),
+        ).consequences,
+    );
+
     // Who gets which consequences. Attack flows have their own window for this
     let consequences = $derived.by(() => {
         if (roll_data.in_flow) return [];
@@ -76,10 +100,7 @@
             ],
             [
                 target?.actor ?? target,
-                relevantConsequences(
-                    final_result.target_penalties,
-                    roll_data.weapon,
-                ),
+                target_consequences,
             ],
         ].filter(([actor, list]) => actor?.isOwner && list?.length);
     });
@@ -188,6 +209,17 @@
             {/each}
         </div>
         {#if !inSuspense(roll_data.coin_suspense)}
+            {#each defenses as defense, i}
+                <label class="doomsong defense">
+                    <input
+                        type="checkbox"
+                        name="defense_{defense.id}"
+                        checked={overrides[i] ?? defense.active}
+                        onchange={(e) => (overrides[i] = e.target.checked)}
+                    />
+                    <span><b>{defense.name}.</b> {defense.text}</span>
+                </label>
+            {/each}
             {#each consequences as [actor, list]}
                 <div class="doomsong consequences">
                     <b>{loc("DS.roll.apply")} {actor.name}</b>
@@ -224,6 +256,13 @@
                 font-weight: bold;
                 padding-inline: 5px;
             }
+        }
+
+        .defense {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding-top: 5px;
         }
 
         .consequences {

@@ -14,6 +14,7 @@
     import {
         areAdjacent,
         canStrike,
+        countedAmmunition,
         dexterityModifier,
         guessLarger,
         weaponModifier,
@@ -150,6 +151,19 @@
         app.actor.currentCombatant?.system.used_weapons.includes(weapon?.id),
     );
 
+    // What to shoot with. An empty id is a quiver, which never runs out unless it is running low
+    let ammunition = $derived(
+        weapon?.properties.includes("ranged")
+            ? countedAmmunition(Array.from(app.actor.items.svelte.values()))
+            : { all: [], plain: null },
+    );
+    let out_of_ammo = $derived(ammunition.plain?.system.quantity === 0);
+    let ammo_id = $derived(
+        ammunition.plain && !out_of_ammo && !/sling/i.test(weapon.name)
+            ? ammunition.plain.id
+            : "",
+    );
+
     // Penalty from worn armor, if the check requires dexterity
     let dexterity_modifier = $derived(
         dexterityModifier([
@@ -184,6 +198,17 @@
             (requires_dexterity ? dexterity_modifier : 0);
         if (weapon?.id) app.actor.currentCombatant?.markWeaponUsed(weapon.id);
         app._callback_on_close = false;
+        let attack_count =
+            Math.max(1, targets.length) * (activeRule("repeat")?.value ?? 1);
+        let ammo = ammunition.all.find((i) => i.id == ammo_id);
+        if (ammo) {
+            ammo.update({
+                "system.quantity": Math.max(
+                    0,
+                    ammo.system.quantity - attack_count,
+                ),
+            });
+        }
         let heavy_damage = !!activeRule("heavy_damage");
         if (targets.length != 0) {
             let no_defense = !!activeRule("no_defense");
@@ -313,6 +338,25 @@
                         <i class="fas fa-warning"></i>
                         {loc("DS.attack.weapon_used")}
                     </div>
+                {/if}
+                {#if ammunition.all.length}
+                    <label>
+                        <span>{loc("DS.attack.ammunition")}:</span>
+                        <select name="ammunition" bind:value={ammo_id}>
+                            <option value="">{loc("DS.attack.endless")}</option>
+                            {#each ammunition.all as item (item.id)}
+                                <option value={item.id} disabled={item.system.quantity < 1}>
+                                    {item.name} ({item.system.quantity})
+                                </option>
+                            {/each}
+                        </select>
+                    </label>
+                    {#if out_of_ammo && !ammo_id}
+                        <div class="warning">
+                            <i class="fas fa-warning"></i>
+                            {game.i18n.format("DS.attack.no_ammunition", { item: ammunition.plain.name })}
+                        </div>
+                    {/if}
                 {/if}
                 {#if weapon.properties.includes("reach")}
                     <label>

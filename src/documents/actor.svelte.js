@@ -7,6 +7,7 @@ import { DOOMSONG } from "../consts";
 import { loc } from "../utils/loc";
 import { partySize } from "../utils/ownership";
 import { sufferDamage } from "../utils/roll.svelte";
+import { countedAmmunition } from "../utils/gear_rules";
 import EditTraitApp from "../components/apps/EditTraitApp.svelte";
 
 /**
@@ -374,7 +375,7 @@ export class DoomsongActor extends Actor {
             speaker: ChatMessage.getSpeaker({ actor: this, token: this.token }),
             flavor: game.i18n.format("DS.consequence.arrows_left", { name: this.name })
         });
-        let arrows = this.items.find(i => i.type == "gear" && /^(arrow|bolt)s?$/i.test(i.name));
+        let arrows = countedAmmunition(this.items.contents).plain;
         if (arrows) await arrows.update({ "system.quantity": roll.total });
         else await this._gainGear(loc("DS.consequence.arrows"), roll.total);
     }

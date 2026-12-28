@@ -62,6 +62,18 @@ export function weaponModifier(properties, mode, at_reach) {
     return total;
 }
 
+const PLAIN_AMMUNITION = /^(arrow|bolt)s?$/i;
+
+/**
+ * Ammunition that is counted. Quivers are endless, until they run low
+ * @param {Item[]} items
+ * @returns {{all: Item[], plain: Item | null}} Everything, including special arrows, and the ordinary kind
+ */
+export function countedAmmunition(items) {
+    let all = items.filter(i => i.type == "gear" && /\b(arrow|bolt)s?\b/i.test(i.name));
+    return { all, plain: all.find(i => PLAIN_AMMUNITION.test(i.name)) ?? null };
+}
+
 /**
  * The penalty that worn armor gives to checks requiring dexterity
  * @param {string[]} properties

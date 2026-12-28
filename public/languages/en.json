@@ -116,7 +116,10 @@
                 "heavy_damage": "Can deal heavy damage",
                 "avoidable": "The target may spend {value} footing to avoid it entirely",
                 "repeat": "Attacks {value} times"
-            }
+            },
+            "ammunition": "Ammunition",
+            "endless": "Endless quiver",
+            "no_ammunition": "No {item} left"
         },
         "defense": {
             "lose_toughness": "Lose {value} toughness",
