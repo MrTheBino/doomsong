@@ -1,5 +1,6 @@
 <script>
     import { resolveDotpath } from "../../utils/paths";
+    import { canEdit } from "../../utils/ownership";
 
     let { doc, path, ...restProps } = $props();
     let content = $derived(resolveDotpath(doc, path));
@@ -10,7 +11,7 @@
 </script>
 
 <!-- <div class="editor" {@attach editorAttachment}></div>-->
-{#if doc.isOwner}
+{#if canEdit(doc)}
     <prose-mirror
         value={content}
         onsave={save}
@@ -21,7 +22,7 @@
         {...restProps}
     ></prose-mirror>
 {:else}
-    <!-- Collaborative editing is refused to anyone else -->
+    <!-- Collaborative editing is refused to anyone else, and in locked compendiums -->
     <div>{@html content}</div>
 {/if}
 

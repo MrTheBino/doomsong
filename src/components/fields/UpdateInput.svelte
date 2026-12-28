@@ -1,5 +1,6 @@
 <script>
     import { resolveDotpath } from "../../utils/paths";
+    import { canEdit } from "../../utils/ownership";
     import { stop } from "../../utils/handlers";
     let {
         tag = "input",
@@ -39,7 +40,7 @@
     this={tag}
     onchange={(e) => commit(stop(e).target.value, 0)}
     oninput={(e) => commit(stop(e).target.value, 1000)}
-    disabled={!doc.isOwner}
+    disabled={!canEdit(doc)}
     {...restProps}
     {value}
 />

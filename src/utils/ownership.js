@@ -20,3 +20,8 @@ export function warnOnNoGM(message) {
 export function partySize() {
     return Math.max(1, game.users.filter(u => !u.isGM && u.character).length);
 }
+
+// Whether we may change a document. Nobody can change anything in a locked compendium, not even its owner
+export function canEdit(document) {
+    return document.isOwner && !(document.pack && game.packs.get(document.pack)?.locked);
+}

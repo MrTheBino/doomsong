@@ -1,5 +1,6 @@
 <script>
     import { resolveDotpath } from "../../utils/paths";
+    import { canEdit } from "../../utils/ownership";
     import { stop } from "../../utils/handlers";
     let { doc, path, class: className, ...restProps } = $props();
 
@@ -15,7 +16,7 @@
 
 <input type="checkbox"
     oninput={(e) => commit(stop(e).target.checked)}
-    disabled={!doc.isOwner}
+    disabled={!canEdit(doc)}
     {...restProps}
     class={className}
     {checked}

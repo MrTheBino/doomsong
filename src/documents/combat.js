@@ -286,9 +286,10 @@ export class DoomsongCombatant extends Combatant {
         }
     }
 
-    // Lose (negative) or gain (positive) action dice until the end of combat. We always keep between 1 and 2
+    // Lose (negative) or gain (positive) action dice until the end of combat. We always keep between 1 and 2, or what the actor starts with
     changeAvailableDice(delta) {
-        let available_dice = Math.clamp(this.system.available_dice + delta, 1, 2);
+        let max = Math.max(2, this.actor?.system.base_action_dice ?? 0); // Some creatures have 3
+        let available_dice = Math.clamp(this.system.available_dice + delta, 1, max);
         return this.update({
             "system.available_dice": available_dice,
             "system.set_dice": this.system.set_dice.slice(0, available_dice)

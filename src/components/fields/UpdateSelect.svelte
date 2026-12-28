@@ -1,5 +1,6 @@
 <script>
     import { resolveDotpath } from "../../utils/paths";
+    import { canEdit } from "../../utils/ownership";
     import { stop } from "../../utils/handlers";
     let { doc, path, options, ...restProps } = $props();
 
@@ -15,7 +16,7 @@
 
 <select
     oninput={(e) => commit(stop(e).target.value)}
-    disabled={!doc.isOwner}
+    disabled={!canEdit(doc)}
     {...restProps}
     {value}
 >
