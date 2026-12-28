@@ -286,7 +286,7 @@ export class DoomsongCombatant extends Combatant {
     // Easy check if we have any moves defined
     get hasMovesDefined() {
         if (!this.actor) return false;
-        return [1, 2, 3, 4, 5, 6].some(act => this.actor.system.moves[act].length != 0);
+        return [1, 2, 3, 4, 5, 6].some(act => Object.keys(this.actor.system.moves[act]).length != 0);
     }
 
     get thumbnail() {

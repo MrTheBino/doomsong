@@ -42,9 +42,9 @@
                 </div>
                 <ul>
                     {#if !canSeeMoves(c.combatant)}
-                        <li>{loc("DS.moves.unknown")}</li>
+                        <li>{loc("DS.combat.moves.unknown")}</li>
                     {:else if !c.combatant.hasMovesDefined}
-                        <li>{loc("DS.moves.no_defined")}</li>
+                        <li>{loc("DS.combat.moves.no_defined")}</li>
                     {:else if Object.keys(c.combatant.actor.system.moves[act]).length > 0}
                         {#each Object.values(c.combatant.actor.system.moves[act]) as move}
                             <li>{loc(move.name)}: {loc(move.text)}</li>
