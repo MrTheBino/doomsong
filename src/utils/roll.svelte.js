@@ -3,6 +3,8 @@ import { suspense } from "./suspense.svelte";
 import { targetedTokens } from "./target.svelte";
 import { loc } from "./loc";
 
+/** @import {WeaponSummary} from "./gear_rules" */
+
 /** An attempt to attack
  * @typedef {object} CheckParams
  * @property {string} roll_type What result table id are we rolling on
@@ -12,6 +14,9 @@ import { loc } from "./loc";
  * @property {object} [speaker] The chat speaker. Defaults to whoever the user currently controls
  * @property {string} [target] UUID of the actor or token this check is made on, e.g. the patient of a [heal]
  * @property {boolean} [in_flow] If true, consequences are resolved by an attack flow and not by the chat message
+ * @property {WeaponSummary} [weapon] What we attack with
+ * @property {boolean} [larger] Whether the attacker is larger than the target, and can thus do heavy damage with any strike
+ * @property {number} [crest_bonus] By how many additional steps a crest improves an attack that hits
  */
 
 /**
@@ -35,7 +40,7 @@ export function formulaFor(roll_type, bonus) {
  * }>}
  */
 export async function rollCheck(check_details) {
-    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false } = check_details;
+    let { roll_type = "standard", difficulty = 5, formula, speaker = null, target = null, in_flow = false, weapon = null, larger = false, crest_bonus = 0 } = check_details;
     let roll = await new Roll(formula).roll();
 
     // Send to chat immediately. 
@@ -49,6 +54,9 @@ export async function rollCheck(check_details) {
         difficulty,
         target,
         in_flow,
+        weapon,
+        larger,
+        crest_bonus,
         roll_suspense: suspense(roll)
     };
     let message = await ChatMessage.create({
@@ -185,20 +193,6 @@ export class ResultTable {
     }
 
     /**
-     * @param {string} resultKey  
-     * @returns {({
-     *  "above": [string, ResultEntry] | null,
-     *  "below": [string, ResultEntry] | null
-     * })} The nearest neighbors to this result key
-     */
-    neighborEntries(resultKey) {
-        return {
-            above: this.crest(resultKey),
-            below: this.skull(resultKey)
-        };
-    }
-
-    /**
      * Bump up a result as though it had been hit by a crest
      * @param {string} resultKey The existing result key
      * @returns {[string, ResultEntry] | null} The result entry for the key increased by one step. If impossible (already a crest), return null
@@ -282,9 +276,10 @@ export class ResultTable {
      * @param {-1 | 0 | 1} coinResult The current flipped coin result
      * @param {boolean} isHeavy Whether the attack is Heavy ("focused")
      * @param {boolean} isLarger Whether the attacker is larger than the defender
+     * @param {number} crestBonus By how many additional steps a crest improves a hit
      * @returns {[string, ResultEntry]} The result key and corresponding entry
      */
-    resultFor(rollResult, difficulty, coinResult = null, isHeavy = false, isLarger = false) {
+    resultFor(rollResult, difficulty, coinResult = null, isHeavy = false, isLarger = false, crestBonus = 0) {
         let result;
         if (rollResult < difficulty) {
             result = "under";
@@ -308,12 +303,29 @@ export class ResultTable {
 
         // The Doomcoin is applied AFTER the base mathematical cap
         if (coinResult == 1) {
-            return this.crest(result) ?? this.resultEntry(result);
+            let entry = this.crest(result);
+            for (let i = 0; i < crestBonus && rollResult >= difficulty; i++) {
+                entry = this.crest(entry[0]) ?? entry;
+            }
+            return entry;
         } else if (coinResult == -1) {
             return this.skull(result) ?? this.resultEntry(result);
         } else {
             return this.resultEntry(result);
         }
+    }
+
+    /**
+     * Get the result of a roll that was sent to chat
+     * @param {ChatMessage} message
+     * @param {CoinResult} coinResult Defaults to the coin as it was flipped
+     * @returns {[string, ResultEntry]} The result key and corresponding entry
+     */
+    resultForMessage(message, coinResult = message.doomsong.coin_result) {
+        let [roll] = message.rolls;
+        let { difficulty, larger, crest_bonus } = message.flags[game.system.id];
+        // A heavy attack uses "Keep Highest" (kh1) in its formula
+        return this.resultFor(roll.total, difficulty, coinResult, roll.formula.includes("kh1"), larger, crest_bonus);
     }
 
     // Wrapping getters
@@ -396,6 +408,10 @@ export class ResultTable {
  * @property {boolean} [exit_combat] Leave the current combat
  * @property {string} [trait] Name of a trait to add
  * @property {string} [gear] Name of a piece of gear to add
+ * @property {"party" | "half_party"} [quantity] How much of the gear to add. Half is rounded up. Defaults to 1
+ * @property {"destroy" | "ill_fitting"} [worn_armor] Do this to a piece of worn armor, which is picked when applying
+ * @property {"destroy"} [blocked_with] Do this to an item that may have been used to block, which is picked when applying
+ * @property {string} [only] Only applies if made with a weapon that has this property
  * @property {"start" | "heal"} [mend] Put an injury on the mend, or heal it outright. The injury is picked when applying
  * @property {string} [tally] Something to count until dawn. See DoomsongActor.tally
  * @property {({
@@ -407,6 +423,16 @@ export class ResultTable {
  *  icon?: string
  * })} [condition] The name of an condition to add. If icon is not provided, then just use a generic sprite
  */
+
+/**
+ * Filters out consequences that can not apply to the weapon that was used
+ * @param {Consequence[] | undefined} consequences
+ * @param {WeaponSummary | null} weapon If unknown, everything may apply
+ * @returns {Consequence[]}
+ */
+export function relevantConsequences(consequences, weapon) {
+    return (consequences ?? []).filter(c => !c.only || !weapon || weapon.properties.includes(c.only));
+}
 
 let result_tables = $state({});
 
@@ -448,6 +474,9 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
  * @property {number} difficulty The difficulty it was rolled against
  * @property {string} [target] UUID of who the check was made on, if anyone
  * @property {boolean} [in_flow] Whether an attack flow takes care of the consequences
+ * @property {WeaponSummary} [weapon] What was used to attack
+ * @property {boolean} [larger] Whether the attacker is larger than the target
+ * @property {number} [crest_bonus] By how many additional steps a crest improves a hit
  * @property {string} [roll_suspense] ID of the roll suspense. Might be null
  * @property {string} [coin_suspense] ID of the coin suspense. Might be null
  */
@@ -455,11 +484,12 @@ export const FALLBACK_RESULT_TABLE = new ResultTable(roll_types[0]); // Convenie
 
 /** Get the current attack difficulty
  * 
+ * @param {string} roll_type The result table used
  * @returns {number}
  */
-export function currentAttackDifficulty() {
+export function currentAttackDifficulty(roll_type) {
     if (targetedTokens().length > 0) {
-        return targetedTokens()[0].actor?.system.attack_difficulty ?? 5;
+        return targetedTokens()[0].actor?.system.attackDifficulty?.(roll_type) ?? 5;
     }
     return 0; // If you're attacking like, a wall or something? This shouldn't ever really happen.
 }

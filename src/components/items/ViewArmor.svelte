@@ -4,6 +4,8 @@
     import EditButton from "../fields/EditButton.svelte";
     import Portrait from "../fields/Portrait.svelte";
     import SendToChatButton from "../fields/SendToChatButton.svelte";
+    import { loc } from "../../utils/loc";
+    import PropertyTags from "./PropertyTags.svelte";
     import ViewButton from "../fields/ViewButton.svelte";
 </script>
 
@@ -11,7 +13,12 @@
     <Portrait doc={armor} {edit} height="var(--gear-portrait-size)" />
     <div class="body">
         <h2>{armor.name}</h2>
-        <p class="tags">{armor.system.tags}</p>
+        {#if armor.system.is_shield}
+            <p>{loc("DS.protection.shield")}</p>
+        {:else}
+            <p>{loc("DS.protection.label")} {armor.system.total_protection}</p>
+        {/if}
+        <PropertyTags item={armor} />
     </div>
     {#if edit}
         <EditButton doc={armor} />

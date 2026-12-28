@@ -11,8 +11,16 @@
     import Incrementer from "../fields/Incrementer.svelte";
     import { loc } from "../../utils/loc";
     import { guessAdjustments, requestTally } from "../../utils/adjustments";
+    import {
+        areAdjacent,
+        canStrike,
+        dexterityModifier,
+        guessLarger,
+        weaponModifier,
+    } from "../../utils/gear_rules";
 
     /** @import {RollerApp} from "../../apps/roll_app.svelte" */
+    /** @import {WeaponSummary} from "../../utils/gear_rules" */
 
     /**
      * @type {({ app: RollerApp })}
@@ -47,7 +55,9 @@
 
     // Who we are working on, for checks like [heal]
     let patient = $derived(
-        result_table.hasPatient ? (targetedTokens()[0]?.actor ?? null) : null,
+        result_table.hasPatient
+            ? (targetedTokens().find((t) => t.actor?.system.toughness)?.actor ?? null)
+            : null,
     );
 
     // Whoever opened the roller may have fixed the difficulty, in which case circumstances no longer matter
@@ -66,7 +76,7 @@
     let base_difficulty = $derived(
         fixed_difficulty ??
             (result_table.isOpposed
-                ? currentAttackDifficulty()
+                ? currentAttackDifficulty(roll_type)
                 : result_table.defaultDifficulty),
     );
     let difficulty = $derived(
@@ -78,6 +88,45 @@
 
     function setAdjustment(id, count) {
         adjustment_counts = { ...adjustment_counts, [id]: count };
+    }
+
+    // Attacks deal damage, unlike [impair]
+    let is_attack = $derived(roll_type.startsWith("attack"));
+    /** @type {(WeaponSummary | null)} */
+    let weapon = $derived(is_attack ? (app.options.roll?.weapon ?? null) : null);
+    let attacker_token = $derived(
+        app.actor.token ?? app.actor.getActiveTokens(false, true)[0] ?? null,
+    );
+    let target_token = $derived(targetedTokens()[0]?.document ?? null);
+
+    // Circumstances of an attack. Best guesses, to be corrected by the user
+    let at_reach = $derived(
+        !attacker_token ||
+            !target_token ||
+            !areAdjacent(attacker_token, target_token),
+    );
+    let larger = $derived(
+        is_attack && guessLarger(app.actor, attacker_token, target_token),
+    );
+    let weapon_used = $derived(
+        app.actor.currentCombatant?.system.used_weapons.includes(weapon?.id),
+    );
+
+    // Penalty from worn armor, if the check requires dexterity
+    let dexterity_modifier = $derived(
+        dexterityModifier([
+            ...(app.actor.system.worn_armor?.[0]?.system.properties ?? []),
+        ]),
+    );
+    let requires_dexterity = $state(false);
+
+    // What the weapon adds, in addition to and without the limits of other gear
+    function weaponBonus(mode) {
+        return weapon ? weaponModifier(weapon.properties, mode, at_reach) : 0;
+    }
+
+    function signed(value) {
+        return `${value >= 0 ? "+" : ""}${value}`;
     }
 
     // Button callback
@@ -92,17 +141,26 @@
             choices.gear +
             choices.conditions +
             choices.allies +
-            choices.extras;
+            choices.extras +
+            weaponBonus(mode) +
+            (requires_dexterity ? dexterity_modifier : 0);
+        if (weapon?.id) app.actor.currentCombatant?.markWeaponUsed(weapon.id);
         app._callback_on_close = false;
-        if (result_table.isOpposed && targetedTokens().length != 0) {
+        // Guilds and tokens without an actor can't defend themselves
+        let targets = targetedTokens()
+            .map((t) => t.document)
+            .filter((t) => t.actor?.system.toughness);
+        if (result_table.isOpposed && targets.length != 0) {
             let flow = initiateAttack({
-                targets: targetedTokens().map((t) => t.document),
+                targets,
                 attack: {
                     user: game.user.id,
                     attacker: app.actor.uuid,
                     type: roll_type,
                     formula: formulaFor(mode, total_bonuses),
-                    difficulty_adjust: difficulty - currentAttackDifficulty(),
+                    difficulty_adjust: difficulty - currentAttackDifficulty(roll_type),
+                    weapon,
+                    larger,
                 },
             });
             if (app.callback) app.callback(flow);
@@ -117,6 +175,8 @@
                     token: app.actor.token,
                 }),
                 target: patient?.uuid,
+                weapon,
+                larger,
             }).then((result) => {
                 if (app.callback) app.callback(result.message);
             });
@@ -179,6 +239,47 @@
             {/each}
         </div>
     {/if}
+    {#if is_attack || dexterity_modifier}
+        <div class="adjustments circumstances">
+            {#if weapon}
+                <div>
+                    <b>{weapon.name}</b>
+                    {#each weapon.properties as property}
+                        <span
+                            class="property"
+                            data-tooltip={loc(`DS.properties.weapon.${property}.tooltip`)}
+                        >
+                            {loc(`DS.properties.weapon.${property}.label`)}
+                        </span>
+                    {/each}
+                </div>
+                {#if weapon_used}
+                    <div class="warning">
+                        <i class="fas fa-warning"></i>
+                        {loc("DS.attack.weapon_used")}
+                    </div>
+                {/if}
+                {#if weapon.properties.includes("reach")}
+                    <label>
+                        <input type="checkbox" name="at_reach" bind:checked={at_reach} />
+                        <span>{loc("DS.attack.at_reach")}</span>
+                    </label>
+                {/if}
+            {/if}
+            {#if is_attack}
+                <label data-tooltip={loc("DS.attack.larger_tooltip")}>
+                    <input type="checkbox" name="larger" bind:checked={larger} />
+                    <span>{loc("DS.attack.larger")}</span>
+                </label>
+            {/if}
+            {#if dexterity_modifier}
+                <label>
+                    <input type="checkbox" name="requires_dexterity" bind:checked={requires_dexterity} />
+                    <span>{loc("DS.roll.requires_dexterity")} ({dexterity_modifier})</span>
+                </label>
+            {/if}
+        </div>
+    {/if}
     <div class="roll-options">
         {#each ["traits", "gear", "conditions", "allies"] as category}
             <div>
@@ -234,13 +335,15 @@
         {/each}
     </div>
     <div class="roll-buttons">
-        <button onclick={() => roll("hasty")}>
-            {roll_type.includes("attack") ? loc("DS.roll.type.light") : loc("DS.roll.type.hasty")}
-        </button>
-        <button onclick={() => roll("standard")}>{loc("DS.roll.type.standard")}</button>
-        <button onclick={() => roll("focused")}>
-            {roll_type.includes("attack") ? loc("DS.roll.type.heavy") : loc("DS.roll.type.focused")}
-        </button>
+        {#each [["hasty", is_attack ? "light" : "hasty"], ["standard", "standard"], ["focused", is_attack ? "heavy" : "focused"]] as [mode, label]}
+            <button
+                onclick={() => roll(mode)}
+                disabled={weapon && !canStrike(weapon.properties, mode)}
+            >
+                {loc(`DS.roll.type.${label}`)}
+                {#if weapon}({signed(weaponBonus(mode))}){/if}
+            </button>
+        {/each}
     </div>
 </div>
 
@@ -294,6 +397,12 @@
             width: 3em;
             text-align: center;
         }
+    }
+
+    .property {
+        border: 1px solid black;
+        padding: 0px 3px;
+        margin-left: 3px;
     }
 
     .roll-options {
@@ -356,6 +465,11 @@
 
         button {
             flex-grow: 1;
+
+            &:disabled {
+                opacity: 50%;
+                cursor: not-allowed;
+            }
         }
     }
 </style>

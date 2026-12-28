@@ -66,6 +66,8 @@
             // Only clear. State is set
             on_drag_from?.(DRAG_STATE.snapshot, e.detail.items);
             DRAG_STATE.clear();
+            // Whether the original is gone is up to the callback. Until then, show what we actually have
+            wrapped_documents = wrapped_documents_orig;
         } else if(e.detail.info.trigger == TRIGGERS.DROPPED_INTO_ZONE) {
             DRAG_STATE.setArea(area);
             let snapshot = DRAG_STATE.snapshot;

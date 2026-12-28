@@ -102,7 +102,7 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row" hidden={!edit}>
         <button
             class="col-4"
             aria-label={loc("DS.player.add_gear")}

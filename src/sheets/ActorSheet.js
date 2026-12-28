@@ -1,5 +1,6 @@
 import { SvelteApplicationMixin } from "../overrides/svelte_mixin.svelte";
 import NPCSheetComponent from "../components/sheets/npc/NPCSheet.svelte";
+import GuildSheetComponent from "../components/sheets/guild/GuildSheet.svelte";
 import PlayerSheetComponent from "../components/sheets/player/PlayerSheet.svelte";
 
 export class DoomsongActorSheet extends foundry.applications.sheets.ActorSheetV2 {
@@ -108,5 +109,37 @@ export class DoomsongPlayerSheet extends SvelteApplicationMixin(DoomsongActorShe
         actions: {
             toggleEdit: DoomsongPlayerSheet.toggleEdit
         }
+    }
+}
+
+export class DoomsongGuildSheet extends SvelteApplicationMixin(DoomsongActorSheet) {
+    static DEFAULT_OPTIONS = {
+        classes: ["guild"],
+        svelte: {
+            component: GuildSheetComponent
+        },
+        position: {
+            width: 750,
+            height: 700
+        }
+    }
+
+    // Dropped actors join the guild
+    async _onDropActor(_event, actor) {
+        if (!this.isEditable) return null;
+        if (actor.type == "guild" || actor.pack || actor.isToken) {
+            ui.notifications.warn("DS.guild.cannot_join", { format: { name: actor.name } });
+            return null;
+        }
+        await this.actor.system.addActor(actor);
+        return actor;
+    }
+
+    // Dropped scenes become maps
+    async _onDropDocument(event, document) {
+        if (document.documentName != "Scene") return super._onDropDocument(event, document);
+        if (!this.isEditable || document.pack) return null;
+        await this.actor.system.addMap(document);
+        return document;
     }
 }

@@ -67,12 +67,6 @@ The project can be built and run locally via the following steps.
    
 
 ### Suggested contributions
-!!! HIGH PRIORITY: !!!:
-  - The remaining roll types presented in the core book
-  - A guild sheet
-  - More robust weapon tagging
-
-!!! Appreciated but no rush: !!!
 - [ ] Compendiums! NPCs and Abilities most welcome, though for now stick to the core book
 - [ ] CSS Styling improvements.
 - [ ] Localizations

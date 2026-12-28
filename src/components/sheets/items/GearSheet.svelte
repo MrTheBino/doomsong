@@ -1,6 +1,7 @@
 <script>
     import Portrait from "../../fields/Portrait.svelte";
     import ProsemirrorField from "../../fields/ProsemirrorField.svelte";
+    import { loc } from "../../../utils/loc";
     import { griddedTextField } from "../GenericSheetSnippets.svelte";
     let { context, app } = $props();
     let gear = $derived(context.item);
@@ -21,6 +22,10 @@
         </div>
     </div>
     {@render griddedTextField(gear, "Name", "name")}
+    {@render griddedTextField(gear, "Bulk", "system.bulk")}
+    <div data-tooltip={loc("DS.gear.quantity_tooltip")}>
+        {@render griddedTextField(gear, loc("DS.gear.quantity"), "system.quantity")}
+    </div>
 
     <div class="row">
         <div class="col">

@@ -17,7 +17,7 @@ export function setupDocuments() {
 
     CONFIG.Actor.trackableAttributes["player"] = {
         bar: ["footing", "toughness"],
-        value: ["protection"]
+        value: ["total_protection"]
     };
 }
 

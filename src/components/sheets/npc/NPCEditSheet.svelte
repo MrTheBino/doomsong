@@ -3,6 +3,7 @@
     import UpdateInput from "../../fields/UpdateInput.svelte";
     import Die from "../../rolls/Die.svelte";
     import { stop } from "../../../utils/handlers";
+    import { loc } from "../../../utils/loc";
     import {
         cleanup_whitespace,
         move_paste_handler,
@@ -90,7 +91,21 @@
                     "Toughness",
                     "system.toughness.value",
                 )}
-                {@render field("protection", "Protection", "system.protection")}
+                <div class="col">
+                    <label for="protection">Protection:</label>
+                    <UpdateInput
+                        name="protection"
+                        doc={actor}
+                        path="system.total_protection"
+                        update_callback={(value) => actor.setProtection(value)}
+                        data-tooltip={loc(
+                            actor.system.manual_protection
+                                ? "DS.protection.manual"
+                                : "DS.protection.from_armor",
+                        )}
+                        type="text"
+                    />
+                </div>
             </div>
             <div class="row">
                 {@render field(

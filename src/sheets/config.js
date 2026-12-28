@@ -1,4 +1,4 @@
-import { DoomsongNPCSheet, DoomsongPlayerSheet } from "./ActorSheet";
+import { DoomsongGuildSheet, DoomsongNPCSheet, DoomsongPlayerSheet } from "./ActorSheet";
 import { DoomsongAbilitySheet, DoomsongArmorSheet, DoomsongGearSheet, DoomsongWeaponSheet } from "./ItemSheet";
 
 export function setupSheets() {
@@ -6,6 +6,7 @@ export function setupSheets() {
     // Actors.registerSheet(game.system.id, )
     foundry.documents.collections.Actors.registerSheet(game.system.id, DoomsongNPCSheet, { types: ["npc"], makeDefault: true });
     foundry.documents.collections.Actors.registerSheet(game.system.id, DoomsongPlayerSheet, { types: ["player"], makeDefault: true });
+    foundry.documents.collections.Actors.registerSheet(game.system.id, DoomsongGuildSheet, { types: ["guild"], makeDefault: true });
     foundry.documents.collections.Items.registerSheet(game.system.id, DoomsongAbilitySheet, { types: ["ability"], makeDefault: true });
     foundry.documents.collections.Items.registerSheet(game.system.id, DoomsongWeaponSheet, { types: ["weapon"], makeDefault: true });
     foundry.documents.collections.Items.registerSheet(game.system.id, DoomsongArmorSheet, { types: ["armor"], makeDefault: true });

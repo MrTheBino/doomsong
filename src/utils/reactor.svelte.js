@@ -82,35 +82,23 @@ export function injectAllCoreDocumentsReactivity() {
 }
 
 // Monkeypatches EmbeddedCollection to have and maintain a `.svelte` map of instantiated documents
+// The collections of unlinked tokens have an initialize of their own, so need the same treatment
 export function injectEmbeddedCollectionsReactivity() {
-    const origInitialize = foundry.abstract.EmbeddedCollection.prototype.initialize;
-    foundry.abstract.EmbeddedCollection.prototype.initialize = function (options = {}) {
-        const original_this = this;
-        origInitialize.call(original_this, options);
+    for (let target of [foundry.abstract.EmbeddedCollection, foundry.abstract.EmbeddedCollectionDelta]) {
+        const origInitialize = target.prototype.initialize;
+        target.prototype.initialize = function (options = {}) {
+            origInitialize.call(this, options);
 
-        // Setup reactive map if we haven't
-        if(!("svelte" in this)) { this.svelte = new SvelteMap(); }
+            // Setup reactive map if we haven't
+            if (!("svelte" in this)) { this.svelte = new SvelteMap(); }
 
-        // Get all records we have initialized
-        const initializedIds = new Set();
-        for (const [id, doc] of this.entries()) {
-            if (doc) initializedIds.add(id);
-        }
-
-        // Sync our internal svelte reactive map - first delete what was removed from "this"
-        if (this.svelte.size !== initializedIds.size) {
-            for (const k of this.svelte.keys()) {
-                if (!initializedIds.has(k)) {
-                    this.svelte.delete(k);
-                }
+            // Sync our internal svelte reactive map - first delete what was removed from "this"
+            for (const k of [...this.svelte.keys()]) {
+                if (!this.has(k)) this.svelte.delete(k);
             }
-        }
-        // Then add what is missing from this.svelte
-        if (this.svelte.size !== initializedIds.size) {
-            for (const k of initializedIds) {
-                if (!this.svelte.has(k)) {
-                    this.svelte.set(k, this.get(k));
-                }
+            // Then add what is missing or was replaced
+            for (const [k, doc] of this.entries()) {
+                if (this.svelte.get(k) !== doc) this.svelte.set(k, doc);
             }
         }
     }

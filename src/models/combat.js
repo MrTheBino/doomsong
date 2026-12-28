@@ -29,14 +29,17 @@ export class CombatantModel extends DoomsongDataModel {
             })),
 
             // Current owned action dice. Can be lost or gained via resisting [death], initially just 2 for
-            available_dice: new fields.NumberField({ integer: true, min: 1, initial: 2, max: 2 }), 
+            available_dice: new fields.NumberField({ integer: true, min: 1, initial: 2, max: 2 }),
+
+            // Ids of the weapons used to attack this round. Each can only be used once
+            used_weapons: new fields.ArrayField(new fields.StringField()),
         };
     }
 
     async _preCreate(data, options, user) {
         await super._preCreate(data, options, user);
         this.updateSource({
-            available_dice: this.parent.actor.system.base_action_dice
+            available_dice: this.parent.actor?.system.base_action_dice ?? 1
         });
     }
 }

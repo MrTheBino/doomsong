@@ -37,6 +37,12 @@
         "htmlFields": [
           "notes"
         ]
+      },
+      "guild": {
+        "htmlFields": [
+          "contract",
+          "notes"
+        ]
       }
     },
     "Item": {

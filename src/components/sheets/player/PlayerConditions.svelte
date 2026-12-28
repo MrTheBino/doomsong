@@ -61,7 +61,7 @@
         </button>
     </div>
 
-    <div class="row">
+    <div class="row" hidden={!edit}>
         <button
             class="col-6"
             aria-label={loc("DS.player.add_condition")}

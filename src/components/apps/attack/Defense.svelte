@@ -17,12 +17,18 @@
      */
     let { app, attacker, defender } = $props();
 
+    // Damage can be blocked with a shield, and may get through patched up armor
+    let is_attack = $derived(app.flow.attack.type?.startsWith("attack"));
+    let armor = $derived(defender.system.worn_armor[0] ?? null);
+    let shield = $derived(is_attack ? defender.system.shield : null);
+
     let total_difficulty = $derived.by(() => {
-        let total = defender.system.attack_difficulty; // Baseline from toughness and protection
+        let total = defender.system.attackDifficulty(app.flow.attack.type); // Baseline from toughness and protection
         total +=
             (app.flow.attack.double_footing ? 2 : 1) * app.flow.footing_spent; // Dodge footing. Double if double footing
         total += app.flow.attack.difficulty_adjust ?? 0; // Circumstances, as judged by the attacker
-        total += app.flow.bonus_dodge; // Shield etc bonuses
+        if (shield && app.flow.blocking && app.flow.footing_spent > 0) total += 1;
+        total += app.flow.bonus_dodge; // Any other bonuses
         return total;
     });
 
@@ -37,6 +43,12 @@
             speaker: ChatMessage.getSpeaker({ actor: attacker, token: attacker.token }),
             target: app.flow.target,
             in_flow: true,
+            weapon: app.flow.attack.weapon,
+            larger: app.flow.attack.larger,
+            crest_bonus:
+                is_attack && armor?.system.properties.has("piecemeal")
+                    ? armor.system.total_protection
+                    : 0,
         });
 
         // Deduct the footing!
@@ -95,6 +107,17 @@
             />
         </div>
 
+        {#if shield}
+            <label class="blocking">
+                <input
+                    type="checkbox"
+                    name="blocking"
+                    bind:checked={app.flow.blocking}
+                />
+                {loc("DS.attack.blocking")} {shield.name} (+1)
+            </label>
+        {/if}
+
         <div class="inputs">
             <label
                 for="bonus_dodge"
@@ -130,6 +153,13 @@
         text-align: center;
         font-size: large;
         font-weight: 300;
+    }
+
+    .blocking {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 0px;
     }
 
     .inputs {

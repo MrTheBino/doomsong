@@ -48,7 +48,7 @@
             <label for={label}>{label}</label>
         </div>
         <div class="col-{ratio_b}">
-            <UpdateCheckbox name={label} {doc} {path} {options} />
+            <UpdateCheckbox name={label} {doc} {path} />
         </div>
     </div>
 {/snippet}

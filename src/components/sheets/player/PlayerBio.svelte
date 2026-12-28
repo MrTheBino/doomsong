@@ -55,9 +55,11 @@
             {#each Object.keys(actor.system.traits) as trait_id}
                 <TraitTag doc={actor} path={`system.traits.${trait_id}`} {edit} />
             {/each}
-            <button class="add" onclick={() => actor.promptAddTrait()}>
-                {loc("DS.traits.add")}
-            </button>
+            {#if edit}
+                <button class="add" onclick={() => actor.promptAddTrait()}>
+                    {loc("DS.traits.add")}
+                </button>
+            {/if}
         </div>
     </div>
 </div>

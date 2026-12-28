@@ -35,6 +35,9 @@ export class DoomsongCombatTracker extends SvelteApplicationMixin(foundry.applic
         return game.combats.find(x => x.active);
     }
 
+    // Foundry assigns this when a combat is created or deleted. We always show the active one
+    set viewed(_combat) { }
+
     // Hook us into the render updates. Don't need anything else
     async _onFirstRender(context, options) {
         await super._onFirstRender(context, options);

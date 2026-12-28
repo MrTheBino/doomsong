@@ -15,6 +15,7 @@
 
 <select
     oninput={(e) => commit(stop(e).target.value)}
+    disabled={!doc.isOwner}
     {...restProps}
     {value}
 >

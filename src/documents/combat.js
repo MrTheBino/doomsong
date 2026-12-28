@@ -113,11 +113,12 @@ export class DoomsongCombat extends Combat {
         }
     }
 
-    // Clear all combatant actions
+    // Clear all combatant actions, and allow them to use all of their weapons again
     async clearSetDice() {
         let updates = this.combatants.contents.map(c => ({
             _id: c._id,
-            "system.set_dice": []
+            "system.set_dice": [],
+            "system.used_weapons": []
         }));
         await DoomsongCombatant.updateDocuments(updates, { parent: this });
     }
@@ -126,7 +127,7 @@ export class DoomsongCombat extends Combat {
     async randomizeNPCActions() {
         let updates = [];
         this.combatants.contents.forEach(c => {
-            if (c.actor.type == "npc" && c.system.set_dice.length < c.system.available_dice) {
+            if (c.actor?.type == "npc" && c.system.set_dice.length < c.system.available_dice) {
                 let new_set = [...c.system.set_dice, ...c.randomDice(c.system.available_dice - c.system.set_dice.length)];
                 updates.push({
                     "_id": c._id,
@@ -216,6 +217,15 @@ export class DoomsongCombat extends Combat {
 }
 
 export class DoomsongCombatant extends Combatant {
+    // Guilds do not fight, their members do
+    async _preCreate(data, options, user) {
+        if (this.actor?.type == "guild") {
+            ui.notifications.warn("DS.guild.no_combat", { localize: true });
+            return false;
+        }
+        return super._preCreate(data, options, user);
+    }
+
     ////////////////////////////////////////////////////////////
     // Combat utilities
     ////////////////////////////////////////////////////////////
@@ -289,6 +299,14 @@ export class DoomsongCombatant extends Combatant {
     clearDice() {
         return this.update({
             "system.set_dice": []
+        });
+    }
+
+    // Remember that a weapon was used to attack this round
+    markWeaponUsed(id) {
+        if (this.system.used_weapons.includes(id)) return;
+        return this.update({
+            "system.used_weapons": [...this.system.used_weapons, id]
         });
     }
 

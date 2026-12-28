@@ -1,5 +1,6 @@
 <script>
     import UpdateInput from "../fields/UpdateInput.svelte";
+    import { loc } from "../../utils/loc";
     let { actor } = $props();
 </script>
 
@@ -21,7 +22,13 @@
         <UpdateInput
             name="system.protection"
             doc={actor}
-            path="system.protection"
+            path="system.total_protection"
+            update_callback={(value) => actor.setProtection(value)}
+            data-tooltip={loc(
+                actor.system.manual_protection
+                    ? "DS.protection.manual"
+                    : "DS.protection.from_armor",
+            )}
             type="number"
             style="height: 100%"
         />

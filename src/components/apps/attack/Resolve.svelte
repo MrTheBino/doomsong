@@ -1,12 +1,12 @@
 <script>
-    import attack_img from "$assets/icons/attack.png";
-    import Incrementer from "../../fields/Incrementer.svelte";
     import {
         FALLBACK_RESULT_TABLE,
+        relevantConsequences,
         resultTables,
     } from "../../../utils/roll.svelte";
     import Consequence from "../../combat/Consequence.svelte";
     import Portrait from "../../fields/Portrait.svelte";
+    import { loc } from "../../../utils/loc";
 
     /** @import { AttackFlow } from "../../../apps/dodge_prompt.svelte" */
 
@@ -17,19 +17,29 @@
 
     let message = $derived(game.messages.get(flow.message_id));
     let [key, entry] = $derived.by(() => {
-        if (!message) return [null];
-        let roll_result = message?.rolls[0].total ?? -1;
-        let coin = message?.doomsong.coin_result;
+        if (!message) return [null, null];
         let table = resultTables()[flow.attack.type] ?? FALLBACK_RESULT_TABLE;
-        
-        let formula = message?.rolls[0].formula ?? "";
-        let isHeavy = formula.includes("kh1");
-        let isLarger = false; 
-
-        return table.resultFor(roll_result, flow.final_target, coin, isHeavy, isLarger); 
+        return table.resultForMessage(message);
     });
-    let attacker_consequences = $derived(entry.penalties ?? []);
-    let defender_consequences = $derived(entry.target_penalties ?? []);
+    let attacker_consequences = $derived(
+        relevantConsequences(entry?.penalties, flow.attack.weapon),
+    );
+    let defender_consequences = $derived.by(() => {
+        let list = relevantConsequences(
+            entry?.target_penalties,
+            flow.attack.weapon,
+        );
+        // Decayed armor does not survive being hit
+        let decayed = defender.system.worn_armor[0]?.system.properties.has("decayed");
+        let damaged = flow.attack.type.startsWith("attack") && list.length;
+        if (decayed && damaged) {
+            list.push({
+                label: loc("DS.consequence.decayed"),
+                worn_armor: "destroy",
+            });
+        }
+        return list;
+    });
 </script>
 
 <div class="container">
@@ -43,8 +53,8 @@
     </div>
     <div class="row desc">
         <p class="col">
-            <span class="bold"> {entry.label}. </span>
-            {entry.text}
+            <span class="bold"> {entry?.label}. </span>
+            {entry?.text}
         </p>
     </div>
     <div class="row">

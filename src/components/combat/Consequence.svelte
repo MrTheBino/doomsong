@@ -25,6 +25,16 @@
                 value: key,
                 label: loc(`DS.conditions.${key}`),
             }));
+        } else if (consequence.worn_armor && actor.system.worn_armor.length) {
+            return asChoices(actor.system.worn_armor);
+        } else if (consequence.blocked_with) {
+            return asChoices(
+                Array.from(actor.items.svelte.values()).filter(
+                    (i) =>
+                        i.system.ready &&
+                        (i.type == "weapon" || i.system.is_shield),
+                ),
+            );
         } else if (consequence.mend) {
             return Array.from(actor.effects.svelte.values())
                 .filter((e) => actor.injuries.includes(e))
@@ -34,10 +44,13 @@
         return null;
     });
 
+    function asChoices(documents) {
+        return documents.map((d) => ({ value: d.id, label: d.name }));
+    }
+
     async function apply(choice = null) {
         if (disabled) return;
-        await actor.applyConsequence(consequence, choice);
-        applied = true;
+        applied = (await actor.applyConsequence(consequence, choice)) !== false;
     }
 </script>
 
@@ -49,7 +62,7 @@
                 {label}
             </button>
         {:else}
-            <span>{loc("DS.consequence.no_injury")}</span>
+            <span>{loc(consequence.mend ? "DS.consequence.no_injury" : "DS.consequence.no_item")}</span>
         {/each}
     </div>
 {:else}

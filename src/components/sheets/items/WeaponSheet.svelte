@@ -1,5 +1,6 @@
 <script>
     import Portrait from "../../fields/Portrait.svelte";
+    import PropertyPicker from "../../fields/PropertyPicker.svelte";
     import ProsemirrorField from "../../fields/ProsemirrorField.svelte";
     import {
         griddedSelect,
@@ -31,7 +32,7 @@
         </div>
     </div>
     {@render griddedTextField(weapon, "Name", "name")}
-    {@render griddedTextField(weapon, "Tags", "system.tags")}
+    {@render griddedTextField(weapon, "Other Tags", "system.tags")}
     {@render griddedTextField(weapon, "Bulk", "system.bulk")}
     {@render griddedSelect(
         weapon,
@@ -39,6 +40,7 @@
         "system.attack_type",
         attack_types,
     )}
+    <PropertyPicker item={weapon} {edit} />
 
     <div class="row">
         <div class="col">

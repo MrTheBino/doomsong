@@ -2,7 +2,8 @@
     "TYPES": {
         "Actor": {
             "npc": "NPC",
-            "player": "Player"
+            "player": "Player",
+            "guild": "Guild"
         },
         "Item": {
             "ability": "Ability",
@@ -75,13 +76,20 @@
             "no_patient": "Target a token to choose the patient",
             "daunting": "Daunting: the Doomcoin must be flipped.",
             "trivial": "Trivial: the Doomcoin must be flipped.",
-            "apply": "Consequences for"
+            "apply": "Consequences for",
+            "requires_dexterity": "Requires dexterity or care, hindered by armor"
         },
         "attack": {
             "footing_spent": "Footing Spent",
             "footing_explain": "Spend footing to dodge or block",
-            "bonus_dodge": "For instance, a shield gives +1 dodge if footing is spent to block",
-            "total_difficulty": "Total Difficulty"
+            "bonus_dodge": "Anything else that makes this harder to hit",
+            "total_difficulty": "Total Difficulty",
+            "blocking": "Block with",
+            "unarmed": "Unarmed",
+            "weapon_used": "This weapon was already used to attack this round.",
+            "at_reach": "Target is at the end of its reach",
+            "larger": "Attacker is larger than the target",
+            "larger_tooltip": "Larger attackers can deal heavy damage with any strike"
         },
         "import": {
             "explain": "Click on words to mark them as the the starts of different sections on",
@@ -1361,12 +1369,138 @@
             "no_injury": "No injuries to treat",
             "has_condition": "{name} already has the {condition} condition.",
             "mending": "on the mend, {days} days",
-            "not_automated": "This isn't automated yet"
+            "not_automated": "This isn't automated yet",
+            "no_item": "No suitable gear at hand",
+            "decayed": "Decayed armor is destroyed",
+            "destroy_title": "Destroy item",
+            "destroy": "Destroy {item}, carried by {name}? This can not be undone."
         },
         "dawn": {
             "button": "New Dawn",
             "tooltip": "Forget that this character resisted death or was healed since the last dawn.",
             "done": "A new day dawns for {name}."
+        },
+        "properties": {
+            "weapon": {
+                "heavy": {
+                    "label": "Heavy",
+                    "tooltip": "+2 for Heavy Strikes, but can not make Light Strikes"
+                },
+                "light": {
+                    "label": "Light",
+                    "tooltip": "+2 for Light Strikes, but can not make Heavy Strikes"
+                },
+                "improvised": {
+                    "label": "Improvised",
+                    "tooltip": "-1 to every attack"
+                },
+                "unarmed": {
+                    "label": "Unarmed",
+                    "tooltip": "Lose -1 toughness when you roll under the difficulty"
+                },
+                "reach": {
+                    "label": "Reach",
+                    "tooltip": "+2 against targets at the end of its reach, +0 against adjacent ones"
+                },
+                "two_handed": {
+                    "label": "Two-handed",
+                    "tooltip": "+1 to every attack, but requires both hands"
+                },
+                "ranged": {
+                    "label": "Ranged",
+                    "tooltip": "Attacks anyone within a long distance, but not in melee, nor in an act in which you have moved"
+                },
+                "reload": {
+                    "label": "Reload",
+                    "tooltip": "Must be loaded with an open action between attacks"
+                },
+                "castle_forged": {
+                    "label": "Castle-forged",
+                    "tooltip": "+1 to every attack"
+                }
+            },
+            "armor": {
+                "ill_fitting": {
+                    "label": "Ill-fitting",
+                    "tooltip": "-1 to checks that require dexterity or care"
+                },
+                "decayed": {
+                    "label": "Decayed",
+                    "tooltip": "Destroyed once an attack damages you"
+                },
+                "castle_forged": {
+                    "label": "Castle-forged",
+                    "tooltip": "+1 protection"
+                },
+                "light": {
+                    "label": "Light",
+                    "tooltip": "-1 protection"
+                },
+                "heavy": {
+                    "label": "Heavy",
+                    "tooltip": "+1 protection, but -1 to checks that require dexterity"
+                },
+                "piecemeal": {
+                    "label": "Piecemeal",
+                    "tooltip": "When an attack hits and a crest is flipped, the result moves up by additional steps equal to the protection"
+                },
+                "slash_resistant": {
+                    "label": "Slash-resistant",
+                    "tooltip": "+1 protection against slashing attacks"
+                }
+            }
+        },
+        "protection": {
+            "label": "Protection",
+            "total": "Total protection while worn",
+            "shield": "Shield: +1 when blocking",
+            "from_armor": "Protection from worn armor. Enter a number to override it",
+            "manual": "Protection was set by hand. Clear this to use that of worn armor"
+        },
+        "gear": {
+            "quantity": "Quantity",
+            "quantity_tooltip": "For consumables. Up to 6 share the space of one"
+        },
+        "guild": {
+            "overview": "Guild",
+            "roster": "Roster",
+            "supplies": "Supplies",
+            "contract": "Contract",
+            "notes": "Notes",
+            "name": "Name",
+            "purpose": "Purpose",
+            "hierarchy": "Hierarchy",
+            "maps": "Maps",
+            "new_map": "New Map",
+            "add_map": "Add a map",
+            "maps_hint": "Drop a scene here to add it as a map, or add one and click its picture to choose an image.",
+            "view_scene": "View scene",
+            "rank": "Rank",
+            "traits": "Traits",
+            "status": "Status",
+            "statuses": {
+                "active": "Active",
+                "retired": "Retired",
+                "deceased": "Deceased"
+            },
+            "add_member": "Add a member",
+            "add_founders": "Add the first recruits",
+            "roster_hint": "Drop actors here to add them to the roster.",
+            "already_member": "{name} is already on the roster.",
+            "cannot_join": "{name} can not join. Only actors from this world can.",
+            "no_members": "There is nobody on the roster.",
+            "signatures": "Signatures",
+            "ranks": {
+                "guildmaster": "Guildmaster",
+                "quartermaster": "Quartermaster",
+                "record_keeper": "Record-keeper",
+                "officer": "Officer"
+            },
+            "equipment": "Equipment",
+            "equipment_tooltip": "Kept at the guildhall. Drag items from here to a character sheet, or the other way around.",
+            "steady_supply": "Steady Supply",
+            "steady_supply_tooltip": "Never runs out. Dragging an item from here to a character sheet leaves the original.",
+            "no_combat": "A guild can not take part in combat."
         }
     }
 }

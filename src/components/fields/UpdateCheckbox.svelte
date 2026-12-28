@@ -15,6 +15,7 @@
 
 <input type="checkbox"
     oninput={(e) => commit(stop(e).target.checked)}
+    disabled={!doc.isOwner}
     {...restProps}
     class={className}
     {checked}

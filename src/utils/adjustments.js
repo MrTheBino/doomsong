@@ -1,6 +1,6 @@
 import { DOOMSONG } from "../consts";
 import { sendSocket } from "./socket.svelte";
-import { warnOnNoGM } from "./ownership";
+import { partySize, warnOnNoGM } from "./ownership";
 
 /** @import {DifficultyAdjustment} from "./roll.svelte" */
 
@@ -14,7 +14,7 @@ const GUESSES = {
     "death.hold_out": (actor) => actor.getTally("hold_out"),
     "heal.healed": (_actor, patient) => patient?.getTally("heal") > 0 ? 1 : 0,
     "heal.sturdy": (_actor, patient) => patient && patient.system.toughness.value > patient.system.toughness.max / 2 ? 1 : 0,
-    "forage.party": () => Math.max(0, game.users.filter(u => !u.isGM && u.character).length - 1),
+    "forage.party": () => partySize() - 1,
     "surgery.injuries": (_actor, patient) => Math.max(0, (patient?.injuries.length ?? 0) - 1)
 };
 

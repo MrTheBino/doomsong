@@ -43,7 +43,8 @@
             "label": "DS.rolls.attack_i.results.skull.penalties.0.label"
           },
           {
-            "label": "DS.rolls.attack_i.results.skull.penalties.1.label"
+            "label": "DS.rolls.attack_i.results.skull.penalties.1.label",
+            "only": "ranged"
           },
           {
             "label": "DS.rolls.attack_i.results.skull.penalties.2.label"
@@ -68,7 +69,8 @@
           },
           {
             "label": "DS.rolls.attack_i.results.under.penalties.1.label",
-            "toughness": -1
+            "toughness": -1,
+            "only": "unarmed"
           }
         ]
       },
@@ -127,7 +129,8 @@
             "label": "DS.rolls.attack_b.results.skull.penalties.0.label"
           },
           {
-            "label": "DS.rolls.attack_b.results.skull.penalties.1.label"
+            "label": "DS.rolls.attack_b.results.skull.penalties.1.label",
+            "only": "ranged"
           },
           {
             "label": "DS.rolls.attack_b.results.skull.penalties.2.label"
@@ -152,7 +155,8 @@
           },
           {
             "label": "DS.rolls.attack_b.results.under.penalties.1.label",
-            "toughness": -1
+            "toughness": -1,
+            "only": "unarmed"
           }
         ]
       },
@@ -204,7 +208,8 @@
             "condition": {
               "name": "Ill Fitting Armor",
               "icon": "icons/svg/ice-aura.svg"
-            }
+            },
+            "worn_armor": "ill_fitting"
           }
         ]
       },
@@ -263,7 +268,8 @@
             "toughness": -1
           },
           {
-            "label": "DS.rolls.attack_b.results.5 over.target_penalties.1.label"
+            "label": "DS.rolls.attack_b.results.5 over.target_penalties.1.label",
+            "blocked_with": "destroy"
           },
           {
             "label": "DS.rolls.attack_b.results.5 over.target_penalties.2.label",
@@ -291,7 +297,8 @@
             "footing": -999
           },
           {
-            "label": "DS.rolls.attack_b.results.6 over.target_penalties.2.label"
+            "label": "DS.rolls.attack_b.results.6 over.target_penalties.2.label",
+            "worn_armor": "destroy"
           },
           {
             "label": "DS.rolls.attack_b.results.6 over.target_penalties.3.label"
@@ -304,7 +311,7 @@
         "target_penalties": [
           {
             "label": "DS.rolls.attack_b.results.crest.target_penalties.0.label",
-            "toughness": 999
+            "toughness": -999
           }
         ]
       }
@@ -326,7 +333,8 @@
             "label": "DS.rolls.attack_s.results.skull.penalties.0.label"
           },
           {
-            "label": "DS.rolls.attack_s.results.skull.penalties.1.label"
+            "label": "DS.rolls.attack_s.results.skull.penalties.1.label",
+            "only": "ranged"
           },
           {
             "label": "DS.rolls.attack_s.results.skull.penalties.2.label"
@@ -351,7 +359,8 @@
           },
           {
             "label": "DS.rolls.attack_s.results.under.penalties.1.label",
-            "toughness": -1
+            "toughness": -1,
+            "only": "unarmed"
           }
         ]
       },
@@ -513,7 +522,7 @@
         "target_penalties": [
           {
             "label": "DS.rolls.attack_s.results.crest.target_penalties.0.label",
-            "toughness": 999
+            "toughness": -999
           }
         ]
       }
@@ -535,7 +544,8 @@
             "label": "DS.rolls.attack_p.results.skull.penalties.0.label"
           },
           {
-            "label": "DS.rolls.attack_p.results.skull.penalties.1.label"
+            "label": "DS.rolls.attack_p.results.skull.penalties.1.label",
+            "only": "ranged"
           },
           {
             "label": "DS.rolls.attack_p.results.skull.penalties.2.label"
@@ -560,7 +570,8 @@
           },
           {
             "label": "DS.rolls.attack_p.results.under.penalties.1.label",
-            "toughness": -1
+            "toughness": -1,
+            "only": "unarmed"
           }
         ]
       },
@@ -692,7 +703,7 @@
         "target_penalties": [
           {
             "label": "DS.rolls.attack_p.results.crest.target_penalties.0.label",
-            "toughness": 999
+            "toughness": -999
           }
         ]
       }
@@ -1434,7 +1445,8 @@
         "penalties": [
           {
             "label": "DS.rolls.forage.results.equal.penalties.0.label",
-            "gear": "Rations"
+            "gear": "Rations",
+            "quantity": "half_party"
           }
         ]
       },
@@ -1444,7 +1456,8 @@
         "penalties": [
           {
             "label": "DS.rolls.forage.results.over.penalties.0.label",
-            "gear": "Rations"
+            "gear": "Rations",
+            "quantity": "party"
           }
         ]
       },
@@ -1454,7 +1467,8 @@
         "penalties": [
           {
             "label": "DS.rolls.forage.results.crest.penalties.0.label",
-            "gear": "Fine Rations"
+            "gear": "Fine Rations",
+            "quantity": "party"
           }
         ]
       }

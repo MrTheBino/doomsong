@@ -9,6 +9,7 @@
     } from "../doomcoin/doomcoin_tracker.svelte";
     import {
         FALLBACK_RESULT_TABLE,
+        relevantConsequences,
         resultTables,
     } from "../../utils/roll.svelte";
     import { suspense, inSuspense } from "../../utils/suspense.svelte";
@@ -43,43 +44,30 @@
         resultTables()[roll_data.roll_type] ?? FALLBACK_RESULT_TABLE,
     );
 
-    // A heavy attack uses "Keep Highest" (kh1) in its formula
-    let is_heavy = $derived(roll.formula.includes("kh1"));
-    
-    // NOTE: isLarger should be deduced by comparing target and attacker sizes.
-    // Defaulting to false until size checks are implemented.
-    let is_larger = false; 
-
-    let [base_result_key, base_result] = $derived(
-        result_table.resultFor(roll.total, roll_data.difficulty, null, is_heavy, is_larger),
-    );
     let [final_result_key, final_result] = $derived(
-        result_table.resultFor(
-            roll.total,
-            roll_data.difficulty,
-            roll_data.coin_result,
-            is_heavy,
-            is_larger
-        ),
+        result_table.resultForMessage(message, roll_data.coin_result),
     );
 
-    /** @type {Array<[string, ResultEntry]>}*/
-    let entries_to_show = $derived.by(() => {
-        let neighbors = result_table.neighborEntries(base_result_key);
-        return [
-            neighbors.below,
-            [base_result_key, base_result],
-            neighbors.above,
-        ].filter((x) => x);
-    });
+    /** What we get for a skull, without the coin, and for a crest
+     * @type {Array<[string, ResultEntry]>}
+     */
+    let entries_to_show = $derived(
+        [-1, 0, 1].map((coin) => result_table.resultForMessage(message, coin)),
+    );
     // Who gets which consequences. Attack flows have their own window for this
     let consequences = $derived.by(() => {
         if (roll_data.in_flow) return [];
         return [
-            [message.speakerActor, final_result.penalties],
+            [
+                message.speakerActor,
+                relevantConsequences(final_result.penalties, roll_data.weapon),
+            ],
             [
                 roll_data.target ? fromUuidSync(roll_data.target) : null,
-                final_result.target_penalties,
+                relevantConsequences(
+                    final_result.target_penalties,
+                    roll_data.weapon,
+                ),
             ],
         ].filter(([actor, list]) => actor?.isOwner && list?.length);
     });

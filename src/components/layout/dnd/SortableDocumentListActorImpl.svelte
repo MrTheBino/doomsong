@@ -31,7 +31,8 @@
         // Don't care about sort, never affected by an on drag from
         if (!snap.dest_area.sameCollection(snap.item.origin)) {
             // It has been dragged out of this collection - delete it!
-            // Maybe prompt first?
+            // Maybe prompt first? A steady supply never runs out though
+            if (snap.item.doc.system?.steady_supply) return;
             await snap.item.doc.delete();
         }
     };
@@ -46,6 +47,7 @@
             );
             let new_doc_src = snap.item.doc.toJSON();
             new_doc_src.sort = new_doc_index * SORT_SPACING;
+            delete new_doc_src.system?.steady_supply; // Only a property of where it came from
             let new_docs = await area.document_class.createDocuments(
                 [new_doc_src],
                 { parent: actor },
@@ -67,8 +69,7 @@
     /** @type {AllowDropCallback} */
     const combined_allow_drop = (di) => {
         // Also check that they're an owner of this document
-        let supa = restProps.allow_drop?.(di) || true;
-        return supa || actor.permission >= CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+        return actor.isOwner && (allow_drop?.(di) ?? true);
     };
 </script>
 
@@ -79,5 +80,6 @@
     {on_drag_from}
     {on_drag_to}
     allow_drop={combined_allow_drop}
+    allow_drag={actor.isOwner}
     {...restProps}
 />

@@ -66,11 +66,10 @@ export class PlayerModel extends ActorModel {
         this.stowed_load = 0;
         for (let item of this.parent.items.contents) {
             if (!["gear", "weapon", "armor"].includes(item.type)) continue;
-            if (!Number.isInteger(item.system.bulk)) continue;
             if (item.system.ready) {
-                this.ready_load += item.system.bulk;
+                this.ready_load += item.system.slots;
             } else {
-                this.stowed_load += item.system.bulk;
+                this.stowed_load += item.system.slots;
             }
         }
     }

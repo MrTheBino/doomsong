@@ -4,6 +4,7 @@ import { GenericComponentApp } from "../apps/generic_app";
 import { RollerApp } from "../apps/roll_app.svelte";
 import { DOOMSONG } from "../consts";
 import { loc } from "../utils/loc";
+import { partySize } from "../utils/ownership";
 import EditTraitApp from "../components/apps/EditTraitApp.svelte";
 
 /**
@@ -35,7 +36,7 @@ export class DoomsongActor extends Actor {
 
         // Set actorlink defaults
         if (data.prototypeToken?.actorLink == undefined) {
-            let link = data.type === "player";
+            let link = data.type !== "npc";
             mods["prototypeToken.actorLink"] = link;
         }
 
@@ -76,12 +77,14 @@ export class DoomsongActor extends Actor {
     }
 
 
-    _oldToughness = this.system.toughness.value;
-    _oldFooting = this.system.footing.value;
+    // Guilds have neither of these
+    _oldToughness = this.system.toughness?.value;
+    _oldFooting = this.system.footing?.value;
     /**
      * Show a scrolling stat change for footing/toughness, if they change
      */
     _showDeltaStats() {
+        if (this.type == "guild") return;
         let tough_delta = this.system.toughness.value - this._oldToughness;
         if (tough_delta) {
             this._oldToughness = this.system.toughness.value;
@@ -152,7 +155,8 @@ export class DoomsongActor extends Actor {
     /**
      * Resolve a consequence of a roll on this actor
      * @param {Consequence} consequence 
-     * @param {string | null} choice The chosen condition key or injury id, for consequences that leave a choice
+     * @param {string | null} choice The chosen condition key, injury id or item id, for consequences that leave a choice
+     * @returns {Promise<boolean | void>} False if the user changed their mind
      */
     async applyConsequence(consequence, choice = null) {
         let handled = false;
@@ -217,6 +221,21 @@ export class DoomsongActor extends Actor {
                 }
             }]);
         }
+        if ((consequence.worn_armor || consequence.blocked_with) && choice) {
+            let item = this.items.get(choice);
+            if (!item) return false;
+            if (consequence.worn_armor == "ill_fitting") {
+                await item.update({ "system.properties": [...item.system.properties, "ill_fitting"] });
+            } else {
+                let sure = await foundry.applications.api.DialogV2.confirm({
+                    window: { title: "DS.consequence.destroy_title" },
+                    content: `<p>${game.i18n.format("DS.consequence.destroy", { item: foundry.utils.escapeHTML(item.name), name: foundry.utils.escapeHTML(this.name) })}</p>`
+                });
+                if (!sure) return false;
+                await item.delete();
+            }
+            return true;
+        }
         if (consequence.condition) {
             handled = true;
             await this._gainCondition(consequence.condition.name, consequence.condition.icon);
@@ -240,7 +259,10 @@ export class DoomsongActor extends Actor {
         }
         if (consequence.gear) {
             handled = true;
-            await this.createEmbeddedDocuments("Item", [{ type: "gear", name: consequence.gear }]);
+            await this._gainGear(consequence.gear, {
+                party: partySize(),
+                half_party: Math.ceil(partySize() / 2)
+            }[consequence.quantity] ?? 1);
         }
         if (consequence.tally) {
             handled = true;
@@ -262,6 +284,29 @@ export class DoomsongActor extends Actor {
         if (!handled) {
             ui.notifications.warn("DS.consequence.not_automated", { localize: true });
         }
+    }
+
+    // Add gear, or more of it if we already have some
+    async _gainGear(name, quantity) {
+        let existing = this.items.find(i => i.type == "gear" && i.name == name);
+        if (existing) {
+            await existing.update({ "system.quantity": existing.system.quantity + quantity });
+        } else {
+            await this.createEmbeddedDocuments("Item", [{ type: "gear", name, system: { quantity } }]);
+        }
+    }
+
+    /**
+     * Set the protection by hand, or go back to that of the worn armor if given nothing
+     * @param {string | number | null} value
+     */
+    setProtection(value) {
+        let protection = Number.parseInt(value);
+        let manual = Number.isInteger(protection);
+        return this.update({
+            "system.protection": manual ? Math.max(0, protection) : 0,
+            "system.manual_protection": manual
+        });
     }
 
     // Add a condition, unless we already have it

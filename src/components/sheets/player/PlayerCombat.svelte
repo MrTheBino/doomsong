@@ -1,5 +1,6 @@
 <script>
     import { DoomsongItem } from "../../../documents/item.svelte";
+    import { loc } from "../../../utils/loc";
     import Moves from "../../combat/Moves.svelte";
     import Shield from "../../combat/Shield.svelte";
     import ViewWeapon from "../../items/ViewWeapon.svelte";
@@ -11,10 +12,11 @@
     let unarmed = $derived(new DoomsongItem(
         {
             type: "weapon",
-            name: "Improvised",
+            name: loc("DS.attack.unarmed"),
             img: "icons/skills/melee/unarmed-punch-fist-white.webp",
             system: {
-                roll_type: "attack_i",
+                attack_type: "attack_i",
+                properties: ["improvised", "unarmed"],
             },
         },
         { parent: actor },

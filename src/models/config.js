@@ -1,3 +1,4 @@
+import { GuildModel } from "./actors/guild";
 import { NpcModel } from "./actors/npc";
 import { PlayerModel } from "./actors/player";
 import { CombatModel, CombatantModel } from "./combat";
@@ -9,6 +10,7 @@ import { WeaponModel } from "./items/weapon.svelte";
 export function setupModels() {
     CONFIG.Actor.dataModels["player"] = PlayerModel;
     CONFIG.Actor.dataModels["npc"] = NpcModel;
+    CONFIG.Actor.dataModels["guild"] = GuildModel;
     CONFIG.Item.dataModels["ability"] = AbilityModel;
     CONFIG.Item.dataModels["gear"] = GearModel;
     CONFIG.Item.dataModels["weapon"] = WeaponModel;

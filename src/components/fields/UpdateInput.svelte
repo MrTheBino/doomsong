@@ -39,6 +39,7 @@
     this={tag}
     onchange={(e) => commit(stop(e).target.value, 0)}
     oninput={(e) => commit(stop(e).target.value, 1000)}
+    disabled={!doc.isOwner}
     {...restProps}
     {value}
 />

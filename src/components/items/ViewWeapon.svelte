@@ -7,6 +7,7 @@
     import EditButton from "../fields/EditButton.svelte";
     import Portrait from "../fields/Portrait.svelte";
     import SendToChatButton from "../fields/SendToChatButton.svelte";
+    import PropertyTags from "./PropertyTags.svelte";
     import ViewButton from "../fields/ViewButton.svelte";
 
     let table = $derived(
@@ -20,7 +21,7 @@
     <div class="body">
         <h2>{weapon.name}</h2>
         <p>{table_name}</p>
-        <p class="tags">{weapon.system.tags}</p>
+        <PropertyTags item={weapon} />
     </div>
     {#if strike}
         <button

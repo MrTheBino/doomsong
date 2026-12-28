@@ -4,6 +4,8 @@ import { SvelteApplicationMixin } from "../overrides/svelte_mixin.svelte";
 import { onlineOwners } from "../utils/ownership";
 import { sendSocket } from "../utils/socket.svelte";
 
+/** @import {WeaponSummary} from "../utils/gear_rules" */
+
 export class AttackFlowApp extends SvelteApplicationMixin(foundry.applications.api.ApplicationV2) {
     /** @type {AttackFlow} */
     flow = $state(null);
@@ -91,6 +93,8 @@ export const FLOW_STEPS = {
  * @property {string} [formula] Determines how dice are rolled (if at all) for this attack. If not provided, the attack hits automatically, 
  *                              and will not be prompted unless dodge_footing is specified.
  * @property {number} [difficulty_adjust] Circumstantial change to the difficulty, set by the attacker
+ * @property {WeaponSummary} [weapon] What we attack with
+ * @property {boolean} [larger] Whether the attacker is larger than the target
  * @property {boolean} [double_footing] If true, then footing spent to dodge this attack is doubled
  * @property {number} [dodge_cost] If provided, then spending this much footing allows you to completely ignore the attack. Usually for "guaranteed" attacks. Still prompts a defense
  * @property {string} [effect] If provided, a flat amount of toughness loss or status to apply. Often paired with dodge_cost.
@@ -109,6 +113,7 @@ export const FLOW_STEPS = {
  * @property {AttackMetadata} attack Attack metadata
  * @property {FlowStep} step What stage in the flow we are
  * @property {number} footing_spent Footing spent in defense. Effectively increases to-hit. Can also be used to satisfy "do"
+ * @property {boolean} blocking Whether the defender uses their shield, if they have one and spend any footing
  * @property {number} bonus_dodge Augments footing spent, but does not cost footing
  * @property {number} final_target Populated after defense submitted. The difficulty of the check. Also housed in message
  * @property {string} [message_id] The id of the message corresponding to this flow's actual roll. Contains roll information and controls flipping
@@ -151,6 +156,7 @@ export function initiateAttack(data) {
                 target: target.uuid,
                 footing_spent: 0,
                 bonus_dodge: 0,
+                blocking: true,
                 step: FLOW_STEPS.DEFENSE
             };
             if (data.attack.formula || data.attack.dodge_cost) {

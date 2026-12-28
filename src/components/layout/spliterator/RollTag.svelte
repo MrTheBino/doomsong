@@ -1,6 +1,5 @@
 <script>
     import { stop } from "../../../utils/handlers"
-    import { resultTables, FALLBACK_RESULT_TABLE } from "../../../utils/roll.svelte"
     import { RollerApp } from "../../../apps/roll_app.svelte";
     /**
      * @type {({
@@ -13,13 +12,7 @@
      */
     let { text, actor, roll_type, bonus, difficulty } = $props();
 
-    let fixed_roll_type = $derived.by(() => {
-        let base = roll_type.trim().toLocaleLowerCase()
-        if(base == "attack") {
-            return "attack_b";
-        }
-        return base;
-    });
+    let fixed_roll_type = $derived(roll_type.trim().toLowerCase());
 
     function onclick(e) {
         stop(e);
@@ -30,7 +23,6 @@
                 preset_choices: {
                     extras: bonus
                 }
-                // TODO: more pre-sets based on tags or something
             }
         });
     }
