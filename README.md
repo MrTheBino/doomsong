@@ -4,7 +4,7 @@
 
 An unofficial system implementation for the [Doomsong RPG](https://caesar.ink/viewproduct/5/doomsong-corebook), by Jack Cæsar / Caesar Ink.
 
-This system is compatible with v13 only, as unfortunately v12's ui code was so painful I just did not want to deal with it.
+This system is compatible with v13 and v14. v12 is not supported, as unfortunately its ui code was so painful I just did not want to deal with it.
 
 ## Recommended Modules
 
