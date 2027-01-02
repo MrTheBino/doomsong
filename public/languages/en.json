@@ -146,12 +146,50 @@
                 "end": "<p>At this time, resolve any effects that occur at the end of the round. Any effects that occur ‘in 1 round’ resolve now, and any effects that occur ‘in x rounds’ have x reduced by 1.</p><p>If any characters have footing higher than their max footing value, it is now reduced down to their max footing.</p><p> If there are any PCs or NPCs not in the combat, they may move a long distance and take a single non-[attack] action that involves a check. If a character’s out-of- combat movement brings them close to the combat (or the combat shifts closer to their location), they will be included in the next round of combat. That character gains up to their max footing.</p>"
             },
             "control": {
-                "next": "Next Phase",
-                "prev": "Previous Phase"
+                "prev": "Go back",
+                "end": "End Combat",
+                "after_begin": "Set dice",
+                "after_set": "Begin acts",
+                "after_acts": "Next act",
+                "after_end": "Retreat",
+                "after_retreat": "New round"
             },
+            "round": "Round {round}",
+            "act": "Act {act}",
+            "hint": {
+                "begin": "Everyone gains their action dice.",
+                "set": "Click an act to set a die.",
+                "set_gm": "Pick a figure, then an act. NPC dice left over are rolled.",
+                "set_done": "All of your dice are set. Click a portrait to take one back.",
+                "acts": "Move a short distance, then act. Click a portrait to spend its die.",
+                "end": "Resolve what happens now. Footing above its maximum drops down to it.",
+                "retreat": "First the NPCs retreat or surrender, then the PCs."
+            },
+            "waiting": {
+                "begin": "In combat",
+                "set": "Dice to set",
+                "acts": "Intent unknown"
+            },
+            "ready": {
+                "label": "Readied dice",
+                "do": "Ready",
+                "use": "Use this die now",
+                "only_one": "Only one die can be readied at a time",
+                "used": "{name} uses a readied die: {move}"
+            },
+            "setting_for": "Dice of {name}",
+            "players_first": "Players first",
+            "npcs_act": "Now the NPCs",
+            "spend": "Spend die",
+            "unspend": "Take back",
+            "opportunity_first": "Opportunity: spend 1 footing for an action from act 1",
+            "opportunity": "Opportunity: spend 1 footing for any action from acts 1 to {act}",
+            "compact": "Show portraits only",
+            "expand": "Show all actions",
+            "ping": "Show on the map",
+            "remove": "Remove from combat",
             "moves": {
                 "unknown": "This combatant's capabilities are a mystery",
-                "no_defined": "Consult book",
                 "no_possible": "No moves are possible"
             }
         },

@@ -334,7 +334,7 @@ export class DoomsongActor extends Actor {
             } else if (consequence.exit_combat) {
                 await combatant.delete();
             } else if (consequence.discard_dice) {
-                await combatant.clearDice();
+                await combatant.discardDice();
             } else {
                 await combatant.changeAvailableDice(consequence.action_dice);
             }

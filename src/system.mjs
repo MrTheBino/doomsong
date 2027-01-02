@@ -13,6 +13,7 @@ import { DoomsongActor } from './documents/actor.svelte';
 import { DoomsongItem } from './documents/item.svelte';
 import { DoomsongTokenDocument } from './documents/token';
 import { setupSheets } from './sheets/config';
+import { ActBarApp } from './apps/act_bar.svelte';
 import { AttackFlowApp } from './apps/dodge_prompt.svelte';
 import { injectAllCoreDocumentsReactivity, injectEmbeddedCollectionsReactivity } from './utils/reactor.svelte';
 import { initSockets } from './utils/socket.svelte';
@@ -71,6 +72,11 @@ Hooks.once("ready", async function () {
 // Init sockets
 Hooks.once("ready", async function () {
   initSockets();
+});
+
+// Show who acts when
+Hooks.once("ready", async function () {
+  await ActBarApp.init();
 });
 
 // Setup calendar

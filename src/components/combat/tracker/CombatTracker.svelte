@@ -1,46 +1,51 @@
 <script>
-    import SetPhase from "./SetPhase.svelte";
-    import ActsPhase from "./ActsPhase.svelte";
-    import Die from "../../rolls/Die.svelte";
-    import BeginPhase from "./BeginPhase.svelte";
     import { loc } from "../../../utils/loc";
 
-    // A clunky bit of state, stands for current combat. Needed to get past svelte "optimization" until theres a proper invalidate rune
+    // Only for managing who takes part. What happens in a round is shown by the act bar
     let { context, highlighted } = $props();
     let combat = $derived(context.combat);
+    let is_gm = game.user.isGM;
+    let combatants = $derived(Array.from(combat?.combatants.svelte.values() ?? []).filter((c) => c.visible));
 </script>
 
 <div class="combat-tracker">
     {#if combat == null}
-        <span>No current combat. Toggle combat on tokens to create one.</span>
-        <span>{loc(`DS.combat.none`)}</span>
+        <span>{loc("DS.combat.none")}</span>
     {:else}
         <h1>
-            <span>{loc(`DS.combat.phase.${combat.system.phase}`)}</span>
-            {#if combat.system.phase == "acts"}
-                <Die value={combat.system.act} />
-            {/if}
+            {game.i18n.format("DS.combat.round", { round: combat.system.round })}:
+            {loc(`DS.combat.phase.${combat.system.phase}`)}
         </h1>
-        <div class="content">
-            <div class="phase">
-                {#if combat.system.phase == "begin"}
-                    <BeginPhase {combat} {highlighted} />
-                {:else if combat.system.phase == "set"}
-                    <SetPhase {combat} {highlighted} />
-                {:else if combat.system.phase == "acts"}
-                    <ActsPhase {combat} {highlighted} />
-                {:else if combat.system.phase == "retreat"}
-                    {@html game.i18n.localize("DS.combat.phase_detail.retreat")}
-                {:else if combat.system.phase == "end"}
-                    {@html game.i18n.localize("DS.combat.phase_detail.end")}
-                {/if}
-            </div>
-        </div>
-        <nav class="phase-controls">
-            <button onclick={() => combat.prevPhase()}>Previous</button>
-            <button onclick={() => combat.nextPhase()}>Next</button>
-            <button onclick={() => combat.endCombat()}>End</button>
-        </nav>
+        <ul>
+            {#each combatants as combatant (combatant.id)}
+                <li class={{ hovered: highlighted != null && combatant.tokenId == highlighted }}>
+                    <button
+                        type="button"
+                        class="invert who"
+                        onclick={() => combatant.ping()}
+                        data-tooltip={loc("DS.combat.ping")}
+                    >
+                        <img src={combatant.thumbnail} alt="" />
+                        <span class="elevated clip-text">{combatant.name}</span>
+                    </button>
+                    {#if is_gm}
+                        <button
+                            type="button"
+                            class="invert remove"
+                            onclick={() => combatant.delete()}
+                            aria-label={loc("DS.combat.remove")}
+                            data-tooltip={loc("DS.combat.remove")}
+                        >
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    {/if}
+                </li>
+            {/each}
+        </ul>
+        <div>{@html loc(`DS.combat.phase_detail.${combat.system.phase}`)}</div>
+        {#if is_gm}
+            <button type="button" onclick={() => combat.endCombat()}>{loc("DS.combat.control.end")}</button>
+        {/if}
     {/if}
 </div>
 
@@ -48,36 +53,58 @@
     .combat-tracker {
         display: flex;
         flex-direction: column;
+        gap: 8px;
         background-color: white;
         color: black;
-        // height: 100%;
-        // overflow: hidden auto;
-        padding: 5px;
-    }
-
-    .phase {
-        width: 100%;
-    }
-
-    h1 {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-    }
-
-    .content {
-        flex: 1;
-        display: flex;
+        padding: 8px;
         overflow: hidden auto;
+
+        button {
+            font-family: inherit;
+        }
     }
 
-    .phase-controls {
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
         display: flex;
-        flex-direction: row;
-        width: 100%;
-        align-self: end;
-        > * {
-            flex-grow: 1;
+        align-items: center;
+        margin: 0;
+        border-bottom: 1px solid black;
+
+        &.hovered {
+            background-color: lightgrey;
         }
+    }
+
+    .who {
+        flex: 1;
+        min-width: 0;
+        height: auto;
+        padding: 2px;
+        border: none;
+        background: none;
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+
+        img {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            object-position: top;
+            background: grey;
+        }
+    }
+
+    .remove {
+        flex: none;
+        width: 34px;
+        border: none;
+        background: none;
     }
 </style>

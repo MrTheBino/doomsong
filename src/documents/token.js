@@ -11,8 +11,7 @@ export class DoomsongToken extends foundry.canvas.placeables.Token {
             && (turnMarker.mode !== CONST.TOKEN_TURN_MARKER_MODES.DISABLED);
 
         // BEGIN OVERRIDES
-        const combat = game.combat;
-        const isTurn = combat?.system.phase == "acts" && this.combatant?.system.set_dice.includes(combat?.system.act);
+        const isTurn = !!this.combatant?.is_up;
         // END OVERRIDES
         const markerActive = markersEnabled && isTurn;
 

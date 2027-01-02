@@ -28,6 +28,10 @@ export const DOOMSONG = {
                     never: "Never"
                 }
 
+            },
+            // Whether this client only wants to see the portraits, not the actions
+            compact_bar: {
+                key: "compact_act_bar"
             }
         }
     },

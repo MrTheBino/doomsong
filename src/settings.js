@@ -44,4 +44,13 @@ export function setupSettings() {
         default: "never",
         requiresReload: true
     });
+
+    // Toggled with a button on the act bar itself
+    game.settings.register(game.system.id, DOOMSONG.settings.combat.compact_bar.key, {
+        name: "Compact act bar",
+        scope: "client",
+        config: false,
+        type: Boolean,
+        default: false
+    });
 }

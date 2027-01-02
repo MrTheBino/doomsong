@@ -3,10 +3,16 @@ import { loc } from "../utils/loc";
 
 
 export class DoomsongCombat extends Combat {
-    // Return the first act with any combatants, or null if all unset
+    // Return the acts with any combatants
     get #actsWithCombatants() {
         let cba = this.combatantsByAct;
         return [1, 2, 3, 4, 5, 6].filter(act => cba[act].length != 0);
+    }
+
+    // Return the acts in which someone still has a die to spend
+    get #actsToPlay() {
+        let cba = this.combatantsByAct;
+        return [1, 2, 3, 4, 5, 6].filter(act => cba[act].some(c => c.spent < c.actions));
     }
 
     // Advance this combat to the previous phase, or act within a phase
@@ -15,7 +21,7 @@ export class DoomsongCombat extends Combat {
             // Advance within acts, if there are remaining 
             let new_act;
             if (skipEmptyActs) {
-                new_act = this.#actsWithCombatants.filter(act => act > this.system.act)[0] ?? 7;
+                new_act = this.#actsToPlay.filter(act => act > this.system.act)[0] ?? 7;
             } else {
                 new_act = this.system.act + 1;
             }
@@ -54,7 +60,7 @@ export class DoomsongCombat extends Combat {
                 await this.randomizeNPCActions();
 
                 if (skipEmptyActs) {
-                    update["system.act"] = this.#actsWithCombatants[0] ?? 1;
+                    update["system.act"] = this.#actsToPlay[0] ?? 1;
                 } else {
                     update["system.act"] = 1; // Just do the first
                 }
@@ -63,6 +69,7 @@ export class DoomsongCombat extends Combat {
             // Reset all combatant dice if entering "begin"
             if (next == "begin") {
                 await this.clearSetDice();
+                update["system.round"] = this.system.round + 1;
                 update[`flags.${game.system.id}.round_ended`] = false;
             }
 
@@ -104,6 +111,7 @@ export class DoomsongCombat extends Combat {
             }[this.system.phase] || "begin";
 
             let update = { "system.phase": prev };
+            if (prev == "retreat") update["system.round"] = Math.max(1, this.system.round - 1);
             // Reset act to 6 if we're entering acts (or the first empty)
             if (prev == "acts") {
                 // Before skipping any acts, we first randomize unset npc actions
@@ -130,6 +138,8 @@ export class DoomsongCombat extends Combat {
         let updates = this.combatants.contents.map(c => ({
             _id: c._id,
             "system.set_dice": [],
+            "system.spent_dice": [],
+            "system.held_over": c.system.ready_act != null,
             "system.used_weapons": []
         }));
         await DoomsongCombatant.updateDocuments(updates, { parent: this });
@@ -139,8 +149,8 @@ export class DoomsongCombat extends Combat {
     async randomizeNPCActions() {
         let updates = [];
         this.combatants.contents.forEach(c => {
-            if (c.actor?.type == "npc" && c.system.set_dice.length < c.system.available_dice) {
-                let new_set = [...c.system.set_dice, ...c.randomDice(c.system.available_dice - c.system.set_dice.length)];
+            if (c.actor?.type == "npc" && !c.isDefeated && c.canSetDie()) {
+                let new_set = [...c.system.set_dice, ...c.randomDice(c.round_dice - c.system.set_dice.length)];
                 updates.push({
                     "_id": c._id,
                     "system.set_dice": new_set
@@ -164,7 +174,7 @@ export class DoomsongCombat extends Combat {
         // this._clearMovementHistoryOnStartTurn(combatant, context)
         if (changed.system?.act) {
             let act = this.system.act;
-            this.combatantsByAct[act].forEach(c => c.combatant.token.clearMovementHistory());
+            this.combatantsByAct[act].forEach(c => c.combatant.token?.clearMovementHistory());
         }
         // combatant.token.clearMovementHistory();
 
@@ -179,15 +189,8 @@ export class DoomsongCombat extends Combat {
     // Override this function to support multiple turn markers
     _updateTurnMarkers() {
         if (!canvas.ready) return;
-        const any_active = this.system.phase == "acts" && this.active;
-        // Get the on deck tokens if this combat is active
-        let current_tokens = any_active ? this.combatantsByAct[this.system.act].map(cba => cba.combatant.token.object).filter(x => x) : [];
-
-        // Remove foe tokens if settings don't let you see same act 
-        let view_acts = game.settings.get(game.system.id, DOOMSONG.settings.combat.view_acts.key);
-        if (view_acts == "never") {
-            current_tokens = current_tokens.filter(t => t.document?.disposition == CONST.TOKEN_DISPOSITIONS.FRIENDLY); // Only show friendly
-        }
+        // Get the on deck tokens if this combat is active. Does not include those we are not allowed to know about
+        let current_tokens = this.active ? this.combatants.filter(c => c.is_up).map(c => c.token?.object).filter(x => x) : [];
 
         // Clean up inactive
         for (const token of canvas.tokens.turnMarkers) {
@@ -202,21 +205,24 @@ export class DoomsongCombat extends Combat {
 
     // Returns an Object<ActNumber, Array<[combatant, dice_this_act]>>
     /**
-     * @returns {({[key: number]: Array<{
+     * @returns {{[key: number]: Array<{
      *   combatant: Combatant,
-     *   actions: number
-     * }})}
+     *   actions: number,
+     *   spent: number
+     * }>}
      */
     get combatantsByAct() {
         let result = {};
         for (let act = 1; act <= 6; act++) {
             let all_this_act = [];
             for (let c of this.combatants) {
+                if (c.isDefeated) continue;
                 let dice_this_act = c.system.set_dice.filter(x => x == act).length;
                 if (dice_this_act > 0) {
                     all_this_act.push({
                         combatant: c,
-                        actions: dice_this_act
+                        actions: dice_this_act,
+                        spent: c.spentIn(act)
                     });
                 }
             }
@@ -246,7 +252,7 @@ export class DoomsongCombatant extends Combatant {
         let current = [...this.system.set_dice];
         // Add as many as we can
         for (let value of values) {
-            if (current.length < this.system.available_dice) {
+            if (current.length < this.round_dice) {
                 current.push(value);
             }
         }
@@ -257,7 +263,67 @@ export class DoomsongCombatant extends Combatant {
 
     // Can we currently set dice?
     canSetDie() {
-        return this.system.set_dice.length < this.system.available_dice;
+        return this.system.set_dice.length < this.round_dice;
+    }
+
+    // How many dice we get to set this round. One less if we kept a readied die from the previous one
+    get round_dice() {
+        return Math.max(0, this.system.available_dice - (this.system.held_over ? 1 : 0));
+    }
+
+    // How many dice we set to, or already spent in, a given act
+    actionsIn(act) {
+        return this.system.set_dice.filter(d => d == act).length;
+    }
+    spentIn(act) {
+        return this.system.spent_dice.filter(d => d == act).length;
+    }
+
+    // Whether we still have something to do in the current act, as far as this user may know
+    get is_up() {
+        let { phase, act } = this.combat?.system ?? {};
+        if (phase != "acts" || this.isDefeated || !this.visible) return false;
+        return this.visible_dice.includes(act) && this.spentIn(act) < this.actionsIn(act);
+    }
+
+    // Spend a die set to the given act. If a move readies it, it is put aside under the name of that move
+    spendDie(act, ready_move = null) {
+        if (this.spentIn(act) >= this.actionsIn(act)) return;
+        let update = { "system.spent_dice": [...this.system.spent_dice, act].sort() };
+        if (ready_move) {
+            if (this.system.ready_act != null) {
+                ui.notifications.warn("DS.combat.ready.only_one", { localize: true });
+                return;
+            }
+            update["system.ready_act"] = act;
+            update["system.ready_move"] = ready_move;
+        }
+        return this.update(update);
+    }
+
+    // Take back a die spent by mistake, including one that was readied this round
+    unspendDie(act) {
+        let index = this.system.spent_dice.indexOf(act);
+        if (index == -1) return;
+        let update = { "system.spent_dice": this.system.spent_dice.toSpliced(index, 1) };
+        let { ready_act, held_over } = this.system;
+        if (ready_act == act && !held_over && this.spentIn(act) == 1) {
+            update["system.ready_act"] = null;
+            update["system.ready_move"] = "";
+        }
+        return this.update(update);
+    }
+
+    // Use up a readied die, and tell everyone
+    async spendReadyDie() {
+        if (this.system.ready_act == null) return;
+        let move = loc(this.system.ready_move);
+        await this.update({ "system.ready_act": null, "system.ready_move": "" });
+        let escape = foundry.utils.escapeHTML;
+        await ChatMessage.create({
+            speaker: ChatMessage.getSpeaker({ actor: this.actor, token: this.token }),
+            content: game.i18n.format("DS.combat.ready.used", { name: escape(this.name), move: escape(move) })
+        });
     }
 
     // Generate a random dice value
@@ -279,7 +345,7 @@ export class DoomsongCombatant extends Combatant {
                 // Roll within valid
                 let act = remaining_valid_acts[Math.floor(Math.random() * remaining_valid_acts.length)];
                 act_move_counts[act]--; // Deduct
-                dice.push(act);
+                dice.push(Number(act));
             }
         }
         return dice;
@@ -292,8 +358,12 @@ export class DoomsongCombatant extends Combatant {
         if (found != -1) {
             let nv = [...this.system.set_dice];
             nv.splice(found, 1);
+            // Not spent any more either, if it was the last one there
+            let spent = [...this.system.spent_dice];
+            if (this.spentIn(value) > nv.filter(d => d == value).length) spent.splice(spent.indexOf(value), 1);
             return this.update({
-                "system.set_dice": nv
+                "system.set_dice": nv,
+                "system.spent_dice": spent
             });
         }
     }
@@ -304,15 +374,32 @@ export class DoomsongCombatant extends Combatant {
         let available_dice = Math.clamp(this.system.available_dice + delta, 1, max);
         return this.update({
             "system.available_dice": available_dice,
-            "system.set_dice": this.system.set_dice.slice(0, available_dice)
+            "system.set_dice": this.#withoutExcess(available_dice - (this.system.held_over ? 1 : 0))
         });
     }
 
-    // Clear all set dice
-    clearDice() {
-        return this.update({
-            "system.set_dice": []
+    // Our set dice, without those we can not have any more. Dice already spent are the last to go
+    #withoutExcess(count) {
+        let spent = [...this.system.spent_dice];
+        let unspent = this.system.set_dice.filter(d => {
+            let index = spent.indexOf(d);
+            if (index != -1) spent.splice(index, 1);
+            return index == -1;
         });
+        return [...this.system.spent_dice, ...unspent].slice(0, Math.max(count, this.system.spent_dice.length)).sort();
+    }
+
+    // Discard all set dice. This is the same as spending them, just without any effect
+    discardDice() {
+        return this.update({
+            "system.spent_dice": [...this.system.set_dice]
+        });
+    }
+
+    _onUpdate(changed, options, userId) {
+        super._onUpdate(changed, options, userId);
+        // Whoever is done loses their marker
+        if (changed.system) this.combat?._updateTurnMarkers();
     }
 
     // Remember that a weapon was used to attack this round
@@ -380,7 +467,7 @@ export class DoomsongCombatant extends Combatant {
                 case "set":
                     return mode == "before_plan" ? this.system.set_dice : [];
                 case "acts":
-                    return mode == "after_plan" ? this.system.set_dice : (mode == "next_act" ? this.system.set_dice.filter(d => d <= combat.system.act) : []);
+                    return ["before_plan", "after_plan"].includes(mode) ? this.system.set_dice : (mode == "next_act" ? this.system.set_dice.filter(d => d <= combat.system.act) : []);
                 case "retreat":
                 case "end":
                     return this.system.set_dice;
@@ -389,15 +476,31 @@ export class DoomsongCombatant extends Combatant {
 
     }
 
-    // Generates html for a tooltip describing the moves available for a dice in a given act - but only if you can see them!
-    actTooltip(act) {
-        if (this.actor && (this.observer || this.friendly)) {
-            let moves = Object.values(this.actor.system.moves[act]);
-            let items = moves.map(move => `<li>${loc(move.name)}: ${loc(move.text)}</li>`);
-            return `<ul>${items.join("")}</ul>`;
-        } else {
-            // TODO: Allow revelation of enemy capabilities
-            return "<span>This being's capabilities are unknown</span>";
-        }
+    // Whether we may know what this combatant is capable of in an act
+    canSeeMoves(act) {
+        if (!this.actor) return false;
+        if (this.observer || this.friendly) return true;
+        let mode = game.settings.get(game.system.id, DOOMSONG.settings.combat.view_moves.key);
+        return mode == "all_for_act" && this.visible_dice.includes(act);
+    }
+
+    /** The moves we have in a given act
+     * @returns {{id: string, name: string, text: string, readies: boolean}[]}
+     */
+    movesIn(act) {
+        return Object.entries(this.actor?.system.moves?.[act] ?? {}).map(([id, move]) => describeMove(id, move));
     }
 }
+
+// Localize a move, and work out if it puts the die aside for later
+export function describeMove(id, { name, text }) {
+    return {
+        id,
+        name: loc(name),
+        text: loc(text),
+        readies: READY_MOVES.has(id) || /^ready (this|the|their|its) (action )?di(e|ce)/i.test(loc(text))
+    };
+}
+
+// Default player moves that ready a die
+const READY_MOVES = new Set(["aid", "setup", "withdraw"]);
